@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Example gallery</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Example gallery</h1>
+
+
+
+<p>This gallery exists for two reasons: to show the range of draggable
+plots that <code>dragmapr</code> can create, and to stress the package
+with different geometry shapes before real projects depend on it.</p>
+<div id="explodemap-style-hhs-fixture" class="section level2">
+<h2>Explodemap-style HHS Fixture</h2>
+<p><code>example_hhs_layout()</code> bundles the small pieces needed
+from the explodemap paper workflow: HHS membership, region names, region
+colors, and the published display-offset CSV. The geometry itself is a
+lightweight projected fixture.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(dragmapr)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>hhs <span class="ot">&lt;-</span> <span class="fu">example_hhs_layout</span>()</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  <span class="at">region_offsets =</span> hhs<span class="sc">$</span>region_offsets,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  <span class="at">labels =</span> hhs<span class="sc">$</span>labels,</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  <span class="at">label_offsets =</span> hhs<span class="sc">$</span>label_offsets,</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;US Map by HHS Regions&quot;</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="non-map-panels" class="section level2">
+<h2>Non-map Panels</h2>
+<p>The same offset machinery works on any projected <code>sf</code>
+geometry. This panel example treats rectangles as diagram or dashboard
+cards.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>panels <span class="ot">&lt;-</span> <span class="fu">example_panel_layout</span>()</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  panels<span class="sc">$</span>panels,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">region_offsets =</span> panels<span class="sc">$</span>region_offsets,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;group&quot;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">labels =</span> panels<span class="sc">$</span>labels,</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>  <span class="at">label_offsets =</span> panels<span class="sc">$</span>label_offsets,</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">region_palette =</span> panels<span class="sc">$</span>region_colors,</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">region_labels =</span> panels<span class="sc">$</span>region_names,</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Draggable non-map panels&quot;</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="csv-round-trip" class="section level2">
+<h2>CSV Round Trip</h2>
+<p>The key reproducibility test is that offsets can leave the browser as
+CSV and come back into R without hidden state.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>tmp_regions <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">&quot;.csv&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>tmp_labels <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">&quot;.csv&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>utils<span class="sc">::</span><span class="fu">write.csv</span>(hhs<span class="sc">$</span>region_offsets, tmp_regions, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>utils<span class="sc">::</span><span class="fu">write.csv</span>(hhs<span class="sc">$</span>label_offsets, tmp_labels, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="at">region_offsets =</span> tmp_regions,</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>  <span class="at">labels =</span> hhs<span class="sc">$</span>labels,</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>  <span class="at">label_offsets =</span> tmp_labels,</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;CSV round trip&quot;</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="labels-boxes-and-connectors" class="section level2">
+<h2>Labels, Boxes, And Connectors</h2>
+<p>This example exercises the newer annotation surface: an info box, a
+squiggle connector, thicker connector lines, and plot padding for static
+export.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>note <span class="ot">&lt;-</span> <span class="fu">as_drag_annotations</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">label_id =</span> <span class="st">&quot;hhs-9-note&quot;</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">region =</span> <span class="st">&quot;9&quot;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">label =</span> <span class="st">&quot;A longer callout can be dragged separately from the region.&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">x =</span> hhs<span class="sc">$</span>labels<span class="sc">$</span>x[hhs<span class="sc">$</span>labels<span class="sc">$</span>region <span class="sc">==</span> <span class="st">&quot;9&quot;</span>],</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">y =</span> hhs<span class="sc">$</span>labels<span class="sc">$</span>y[hhs<span class="sc">$</span>labels<span class="sc">$</span>region <span class="sc">==</span> <span class="st">&quot;9&quot;</span>]</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>), <span class="at">width_px =</span> <span class="dv">210</span>, <span class="at">height_px =</span> <span class="dv">88</span>, <span class="at">connector =</span> <span class="cn">TRUE</span>, <span class="at">connector_type =</span> <span class="st">&quot;squiggle&quot;</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>  <span class="at">region_offsets =</span> hhs<span class="sc">$</span>region_offsets,</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>  <span class="at">labels =</span> note,</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>  <span class="at">label_offsets =</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>    <span class="at">label_id =</span> <span class="st">&quot;hhs-9-note&quot;</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>    <span class="at">region =</span> <span class="st">&quot;9&quot;</span>,</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>    <span class="at">dx_m =</span> <span class="dv">120000</span>,</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>    <span class="at">dy_m =</span> <span class="dv">80000</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a>  ),</span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>  <span class="at">connector_linewidth =</span> <span class="dv">1</span>,</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>  <span class="at">connector_linetype =</span> <span class="st">&quot;dashed&quot;</span>,</span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a>  <span class="at">connector_endpoint =</span> <span class="st">&quot;arrow&quot;</span>,</span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a>  <span class="at">legend_title =</span> <span class="st">&quot;HHS region&quot;</span>,</span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a>  <span class="at">map_background =</span> <span class="st">&quot;light_grid&quot;</span>,</span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a>  <span class="at">label_padding =</span> <span class="fl">0.12</span>,</span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Annotation box and connector&quot;</span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASAAAAEgCAMAAAAjXV6yAAABblBMVEUAAAAAADoAAGYAOmYAOpAAZmYAZrYXIDMXIFoXIH8XTFoXTH8XTKAXdKAXdMErSXAwk5Y6AAA6ADo6AGY6OgA6OmY6OpA6ZmY6ZpA6kLY6kNtGIDNGIFpGIH9GTDNGTH9GTKBGdKBGdMFGmcFGmeFmAABmADpmAGZmOgBmOjpmOpBmZgBmtv9vIDNvIFpvIH9vTDNvTFpvTH9vTKBvdDNvdFpvdH9vmcFvmeFvvOFvvP9wolWEWaCQOgCQOjqQOmaQZgCQkDqQ29uQ2/+WTDOWTFqWTH+WdDOWdFqWmVqWvOGW3sGW3uGW3v+omoO2ZgC225C2//+6dDO6dFq6mVq6mX+6maC6vKC63qC63uG63v+6/+G6///HZKbbkDrbtmbb25Db/9vb///dmVrdmX/dvH/d3qDd3uHd/8Hd///fUU/l5+vyvkL4+vz/tmb/vH//vKD/25D/3qD/3sH/3uH//7b//8H//9v//+H///9lHKm8AAAACXBIWXMAAA7DAAAOwwHHb6hkAAAPR0lEQVR4nO2d/WMcRRnHj4K5YGOhIFUTkGqvgJLSIgglUlHTKlZi7OELVoi1Z4VwJWdSm9789877y+7sfGfvdu8leb4/5Pb25pln5rPPvO1Oux1GSqoz7wIsuggQEAECIkBABAiIAAERICACBESAgAgQEAECIkBABAiIAAERICACBESAgAgQEAECIkBABAiIAAERICACBESAgAgQEAECIkBABAiIAAERICACBESAgAgQEAECIkBABAiIAAERICACBESAgAgQEAECIkBABAiIAAERICACBESAgAgQEAECIkBABAiIAAERICACBESAgAgQEAECIkBABAiIAAERICACBESAgAgQEAECIkBABAioBGjU7a7t59mOH7z6efl7P21/fKXbq1XCkgbdZz/HqXJUrEBMJUD9bnd1Jy//YknV9yUClJNTERAvfze3BnFAQMsOiNu8q814KPznWrf74/3gkI0/3eh2f3SXjW9ylCJa/s2/r16331UEmVShLZOALv1lo3v2NvPyEme5U56FLbHONbQ/utZdff/PLtGjt3WiuD/f9NHHPOn7+56VrYBfiku8CHcTgLjRuaON7pYCpHQuOJQhJpqhyX+gfuoFgGyqwFYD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" /><!-- --></p>
+</div>
+<div id="selected-labels-and-legend-keys" class="section level2">
+<h2>Selected Labels And Legend Keys</h2>
+<p>Selection filters are render-time controls. They hide selected labels
+or legend keys without deleting offset rows or changing the source
+geometry.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">region_offsets =</span> hhs<span class="sc">$</span>region_offsets,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">labels =</span> hhs<span class="sc">$</span>labels,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">label_offsets =</span> hhs<span class="sc">$</span>label_offsets,</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="at">label_values =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>),</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="at">legend_values =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>),</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Selected labels and legend keys&quot;</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="movement-context" class="section level2">
+<h2>Movement Context</h2>
+<p>Origin outlines and movement connectors can explain how the layout
+changed from the original geography. They are optional and off by
+default.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">region_offsets =</span> hhs<span class="sc">$</span>region_offsets,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="at">labels =</span> hhs<span class="sc">$</span>labels,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="at">label_offsets =</span> hhs<span class="sc">$</span>label_offsets,</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="at">show_origin_outlines =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="at">show_movement_connectors =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  <span class="at">movement_connector_linetype =</span> <span class="st">&quot;dashed&quot;</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  <span class="at">movement_connector_endpoint =</span> <span class="st">&quot;closed&quot;</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Movement context&quot;</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="shiny" class="section level2">
+<h2>Shiny</h2>
+<p>Several Shiny examples are bundled but not evaluated in this vignette
+because they launch interactive apps:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">interactive</span>()) {</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  shiny<span class="sc">::</span><span class="fu">runApp</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;shiny_draggable_plot.R&quot;</span>, <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  shiny<span class="sc">::</span><span class="fu">runApp</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;shiny_custom_labels.R&quot;</span>, <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  shiny<span class="sc">::</span><span class="fu">runApp</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;shiny_draggable_export.R&quot;</span>, <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  shiny<span class="sc">::</span><span class="fu">runApp</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;shiny_spatial_studio.R&quot;</span>, <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  shiny<span class="sc">::</span><span class="fu">runApp</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;shiny_static_export.R&quot;</span>, <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>}</span></code></pre></div>
+<p><code>shiny_draggable_export.R</code> demonstrates a common app
+pattern: users drag the interactive plot inside Shiny, the helper sends
+region and label state back to the parent app, and the app can export a
+PNG for a report or document. It also shows toggles for labels, legends,
+marker shapes (circle, rounded box, text only), info-box dimensions,
+connector style, connector color, connector line pattern, arrow
+endpoints, connector thickness, and movement context.</p>
+<p><code>shiny_spatial_studio.R</code> is the general spatial workspace.
+It accepts local polygon uploads, including zipped shapefiles, GeoJSON,
+and GeoPackage files, then lets users choose grouping/label columns,
+colors, annotation style (short labels or info boxes), text size,
+connector style, connector line pattern, smart connectors, legend
+visibility/title, multiselect legend and label filters, movement
+context, map background, and export formats. Region groups are sorted in
+natural numeric order throughout the sidebar, the legend, and the
+exported CSVs.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Labels and static output</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Labels and static output</h1>
+
+
+
+<p>Labels have their own data model in <code>dragmapr</code> because
+draggable plots often need two kinds of movement:</p>
+<ul>
+<li>region offsets move all geometries in a group;</li>
+<li>label offsets nudge only the text marker after the region has
+moved.</li>
+</ul>
+<p>If users want a static image after the draggable edit, the same data
+model can be rendered back through <code>ggplot2</code>. This means a
+Shiny app is optional: once the region and label offset CSVs exist,
+<code>render_dragged_map()</code> can reconstruct the layout later in a
+script, report, or document workflow.</p>
+<p>Labels can also be configured or omitted when the draggable helper is
+written:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># No labels at all</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(x, <span class="st">&quot;region&quot;</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># Labels follow their region but cannot be nudged independently</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(x, <span class="st">&quot;region&quot;</span>, <span class="at">label_col =</span> <span class="st">&quot;name&quot;</span>, <span class="at">draggable_labels =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co"># Text only — no visible marker behind the label text</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(x, <span class="st">&quot;region&quot;</span>, <span class="at">label_col =</span> <span class="st">&quot;name&quot;</span>, <span class="at">label_marker_shape =</span> <span class="st">&quot;none&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co"># Circle markers — label_radius only applies when shape is &quot;circle&quot;</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(x, <span class="st">&quot;region&quot;</span>, <span class="at">label_col =</span> <span class="st">&quot;name&quot;</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>                   <span class="at">label_marker_shape =</span> <span class="st">&quot;circle&quot;</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>                   <span class="at">label_radius =</span> <span class="dv">16</span>, <span class="at">label_text_size =</span> <span class="dv">14</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co"># Rounded-box markers (default) with explicit size</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(x, <span class="st">&quot;region&quot;</span>, <span class="at">label_col =</span> <span class="st">&quot;name&quot;</span>,</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>                   <span class="at">label_marker_shape =</span> <span class="st">&quot;rect&quot;</span>,</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>                   <span class="at">label_width =</span> <span class="dv">80</span>, <span class="at">label_height =</span> <span class="dv">32</span>, <span class="at">label_text_size =</span> <span class="dv">12</span>)</span></code></pre></div>
+<div id="label-concepts" class="section level2">
+<h2>Label Concepts</h2>
+<p><code>dragmapr</code> separates labels into three related
+concepts:</p>
+<ul>
+<li><code>make_region_labels()</code> derives one default label anchor
+per group.</li>
+<li><code>as_drag_labels()</code> accepts user-supplied labels and
+preserves extra metadata.</li>
+<li><code>as_drag_annotations()</code> creates draggable info boxes for
+longer notes.</li>
+<li><code>read_label_state()</code> and <code>apply_label_state()</code>
+restore label movements from CSV state exported by the draggable
+helper.</li>
+</ul>
+<p>By default, region labels use <code>sf::st_point_on_surface()</code>
+so anchors are likely to fall inside grouped geometry.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(dragmapr)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>hhs <span class="ot">&lt;-</span> <span class="fu">example_hhs_layout</span>()</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">head</span>(hhs<span class="sc">$</span>labels)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;   label_id region label       x       y label_type width_px height_px connector</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 1        1      1     1   42500  -50500      label       NA        NA     FALSE</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 2        2      2     2  562500  -50500      label       NA        NA     FALSE</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 3        3      3     3 1082500  -50500      label       NA        NA     FALSE</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; 4        4      4     4 1602500 -133500      label       NA        NA     FALSE</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 5        5      5     5 2122500  -50500      label       NA        NA     FALSE</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; 6        6      6     6   42500 -440500      label       NA        NA     FALSE</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt;   connector_type connector_mid_x connector_mid_y connector_start_x</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; 1       straight              NA              NA                NA</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; 2       straight              NA              NA                NA</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; 3       straight              NA              NA                NA</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; 4       straight              NA              NA                NA</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt; 5       straight              NA              NA                NA</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt; 6       straight              NA              NA                NA</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt;   connector_start_y</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt; 1                NA</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt; 2                NA</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt; 3                NA</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt; 4                NA</span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co">#&gt; 5                NA</span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt; 6                NA</span></span></code></pre></div>
+<p>User-supplied labels are plain data:</p>
+<pre class="text"><code>label_id,region,label,x,y</code></pre>
+<p>They may also carry extra columns for Shiny/D3 use:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">as_drag_labels</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">label_id =</span> <span class="st">&quot;note-1&quot;</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">region =</span> <span class="st">&quot;3&quot;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">label =</span> <span class="st">&quot;Custom note&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">x =</span> hhs<span class="sc">$</span>labels<span class="sc">$</span>x[<span class="dv">3</span>],</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">y =</span> hhs<span class="sc">$</span>labels<span class="sc">$</span>y[<span class="dv">3</span>],</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">tooltip =</span> <span class="st">&quot;Shown by a custom D3/Shiny layer&quot;</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>))</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;   label_id region       label       x      y                          tooltip</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 1   note-1      3 Custom note 1082500 -50500 Shown by a custom D3/Shiny layer</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;   label_type width_px height_px connector connector_type connector_mid_x</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 1      label       NA        NA     FALSE       straight              NA</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt;   connector_mid_y connector_start_x connector_start_y</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; 1              NA                NA                NA</span></span></code></pre></div>
+</div>
+<div id="info-boxes-and-text-only-labels" class="section level2">
+<h2>Info Boxes And Text-only Labels</h2>
+<p>Info boxes are just label rows with <code>label_type = &quot;box&quot;</code>
+plus browser box dimensions. <code>as_drag_annotations()</code> fills
+those details for you:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>note <span class="ot">&lt;-</span> <span class="fu">as_drag_annotations</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">label_id =</span> <span class="st">&quot;region-3-note&quot;</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">region =</span> <span class="st">&quot;3&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">label =</span> <span class="st">&quot;Region 3 has a longer note that reads better in a box.&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">x =</span> hhs<span class="sc">$</span>labels<span class="sc">$</span>x[<span class="dv">3</span>],</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">y =</span> hhs<span class="sc">$</span>labels<span class="sc">$</span>y[<span class="dv">3</span>]</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>), <span class="at">width_px =</span> <span class="dv">180</span>, <span class="at">height_px =</span> <span class="dv">84</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>note</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;        label_id region                                                  label</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 1 region-3-note      3 Region 3 has a longer note that reads better in a box.</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt;         x      y label_type width_px height_px connector connector_type</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; 1 1082500 -50500        box      180        84     FALSE       straight</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt;   connector_mid_x connector_mid_y connector_start_x connector_start_y</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; 1              NA              NA                NA                NA</span></span></code></pre></div>
+<p>Ordinary labels can be rendered with a circular marker or as
+text-only labels. Text-only labels remain draggable in the browser
+helper because <code>dragmapr</code> adds an invisible drag target
+behind the text.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">region_offsets =</span> hhs<span class="sc">$</span>region_offsets,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="at">labels =</span> hhs<span class="sc">$</span>labels,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="at">label_offsets =</span> hhs<span class="sc">$</span>label_offsets,</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="at">show_label_marker =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Text-only labels&quot;</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>Use <code>label_values</code> when you want to render only selected
+labels while keeping the full label table and saved offsets available
+for later sessions:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">region_offsets =</span> hhs<span class="sc">$</span>region_offsets,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">labels =</span> hhs<span class="sc">$</span>labels,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">label_offsets =</span> hhs<span class="sc">$</span>label_offsets,</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="at">label_values =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>),</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Only selected labels&quot;</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="connector-lines" class="section level2">
+<h2>Connector Lines</h2>
+<p>Labels and annotation boxes can have connector lines. The connector
+starts from the original label anchor by default and ends just outside
+the visible label or box. Optional <code>connector_start_x</code> /
+<code>connector_start_y</code> columns can override the start point,
+while <code>connector_mid_x</code> / <code>connector_mid_y</code> can
+define a breakpoint for elbow or curved connectors.</p>
+<p>Supported connector styles are <code>&quot;straight&quot;</code>,
+<code>&quot;elbow&quot;</code>, <code>&quot;curve&quot;</code>, and
+<code>&quot;squiggle&quot;</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>note<span class="sc">$</span>connector <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>note<span class="sc">$</span>connector_type <span class="ot">&lt;-</span> <span class="st">&quot;squiggle&quot;</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">region_offsets =</span> hhs<span class="sc">$</span>region_offsets,</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="at">labels =</span> note,</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="at">label_offsets =</span> <span class="fu">data.frame</span>(</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>    <span class="at">label_id =</span> <span class="st">&quot;region-3-note&quot;</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>    <span class="at">region =</span> <span class="st">&quot;3&quot;</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>    <span class="at">dx_m =</span> <span class="dv">90000</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>    <span class="at">dy_m =</span> <span class="dv">70000</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a>  ),</span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a>  <span class="at">connector_linewidth =</span> <span class="fl">0.9</span>,</span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a>  <span class="at">connector_color =</span> <span class="st">&quot;#334155&quot;</span>,</span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a>  <span class="at">connector_linetype =</span> <span class="st">&quot;dashed&quot;</span>,</span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a>  <span class="at">connector_endpoint =</span> <span class="st">&quot;arrow&quot;</span>,</span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a>  <span class="at">label_padding =</span> <span class="fl">0.12</span>,</span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Annotation box with connector&quot;</span></span>
+<span id="cb8-23"><a href="#cb8-23" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p><code>label_padding</code> expands static plot limits around
+displaced labels and connectors, which helps prevent exported images
+from clipping callouts.</p>
+<p>The exported label-offset table is also plain data:</p>
+<pre class="text"><code>label_id,region,dx_m,dy_m</code></pre>
+<p>Read saved region offsets with <code>read_offsets()</code> and saved
+label offsets with <code>read_label_state()</code>. Existing code that
+uses <code>read_label_offsets()</code> or
+<code>apply_label_offsets()</code> can continue to run because those
+names are aliases for the label state helpers.</p>
+</div>
+<div id="region-movement-plus-label-movement" class="section level2">
+<h2>Region Movement Plus Label Movement</h2>
+<p>Region offsets are applied to both geometry and default label
+anchors. Label offsets are applied after that.</p>
+<p>Use <code>apply_offsets()</code> when you need the adjusted
+<code>sf</code> geometry itself, for example before writing GeoJSON or
+GeoPackage output from an app.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>label_offsets <span class="ot">&lt;-</span> hhs<span class="sc">$</span>label_offsets</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>label_offsets<span class="sc">$</span>dx_m[label_offsets<span class="sc">$</span>label_id <span class="sc">==</span> <span class="st">&quot;3&quot;</span>] <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">45000</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>label_offsets<span class="sc">$</span>dy_m[label_offsets<span class="sc">$</span>label_id <span class="sc">==</span> <span class="st">&quot;3&quot;</span>] <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">30000</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>  <span class="at">region_offsets =</span> hhs<span class="sc">$</span>region_offsets,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  <span class="at">labels =</span> hhs<span class="sc">$</span>labels,</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="at">label_offsets =</span> label_offsets,</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;HHS regions with label nudge&quot;</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="legend-filtering-and-movement-context" class="section level2">
+<h2>Legend Filtering And Movement Context</h2>
+<p>Static exports can include a subset of legend keys without removing
+geometry from the map. This is useful when a workflow wants to emphasize
+a small set of groups while keeping the full layout visible.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="at">region_offsets =</span> hhs<span class="sc">$</span>region_offsets,</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="at">labels =</span> hhs<span class="sc">$</span>labels,</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  <span class="at">label_offsets =</span> hhs<span class="sc">$</span>label_offsets,</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  <span class="at">legend_values =</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;2&quot;</span>, <span class="st">&quot;3&quot;</span>),</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Selected legend keys&quot;</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>Movement context can also be rendered statically. Origin outlines
+show where moved regions started, and movement connectors point from the
+original location to the current translated location.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">region_offsets =</span> hhs<span class="sc">$</span>region_offsets,</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="at">labels =</span> hhs<span class="sc">$</span>labels,</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>  <span class="at">label_offsets =</span> hhs<span class="sc">$</span>label_offsets,</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>  <span class="at">region_palette =</span> hhs<span class="sc">$</span>region_colors,</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>  <span class="at">region_labels =</span> hhs<span class="sc">$</span>region_names,</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>  <span class="at">show_origin_outlines =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>  <span class="at">show_movement_connectors =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>  <span class="at">movement_connector_color =</span> <span class="st">&quot;#64748b&quot;</span>,</span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>  <span class="at">movement_connector_opacity =</span> <span class="fl">0.65</span>,</span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>  <span class="at">movement_connector_linetype =</span> <span class="st">&quot;dotted&quot;</span>,</span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a>  <span class="at">movement_connector_endpoint =</span> <span class="st">&quot;open&quot;</span>,</span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">&quot;Movement context&quot;</span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="saving-static-images" class="section level2">
+<h2>Saving Static Images</h2>
+<p>Supplying <code>file</code> passes the finished plot to
+<code>ggplot2::ggsave()</code>.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  hhs<span class="sc">$</span>states,</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">region_offsets =</span> <span class="st">&quot;drag_region_offsets.csv&quot;</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;hhs_region&quot;</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="at">labels =</span> hhs<span class="sc">$</span>labels,</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="at">label_offsets =</span> <span class="st">&quot;drag_label_offsets.csv&quot;</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  <span class="at">file =</span> <span class="st">&quot;hhs_dragged_layout.png&quot;</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">9</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>  <span class="at">height =</span> <span class="dv">6</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div id="rendering-a-spatial-studio-project" class="section level2">
+<h2>Rendering A Spatial Studio Project</h2>
+<p>When the layout comes from Spatial Studio, the project ZIP is the
+easiest static handoff. It contains the source geometry, region offsets,
+label offsets, labels, palette, metadata, and a generated
+<code>recreate-static-map.R</code> script.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">render_dragmapr_project</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="st">&quot;dragmapr-project.zip&quot;</span>,</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">file =</span> <span class="st">&quot;hhs_dragged_layout.png&quot;</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">width =</span> <span class="dv">9</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>  <span class="at">height =</span> <span class="dv">6</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="at">dpi =</span> <span class="dv">300</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>)</span></code></pre></div>
+<p><code>render_dragmapr_project()</code> checks the bundle before
+rendering. Missing offset rows are reported and treated as zero
+movement; malformed CSVs, unknown region columns, and labels tied to
+absent regions produce file-specific errors.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

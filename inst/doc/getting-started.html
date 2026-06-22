@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Getting started with dragmapr</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Getting started with dragmapr</h1>
+
+
+
+<p><code>dragmapr</code> is built around a deliberately small loop for
+draggable plots:</p>
+<ol style="list-style-type: decimal">
+<li>Start with projected <code>sf</code> geometry and a grouping
+column.</li>
+<li>Open the draggable browser helper with
+<code>drag_map_prototype(open = interactive())</code>.</li>
+<li>Drag regions, labels, or annotation boxes until the layout looks
+right.</li>
+<li>Copy or download the offset CSVs from the helper panel.</li>
+<li>Optionally reproduce the layout as a static <code>ggplot2</code>
+image with <code>render_dragged_map()</code>.</li>
+</ol>
+<p>The interactive helper is the primary deliverable. Step 5 is optional
+— use it when you need a reproducible image for a report or
+publication.</p>
+<div id="toy-geometry" class="section level2">
+<h2>Toy geometry</h2>
+<p>All examples below use a projected toy dataset so the workflow can be
+tested without downloading shapefiles.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(dragmapr)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>make_square <span class="ot">&lt;-</span> <span class="cf">function</span>(x0, y0, <span class="at">size =</span> <span class="dv">100000</span>) {</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  sf<span class="sc">::</span><span class="fu">st_polygon</span>(<span class="fu">list</span>(<span class="fu">rbind</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>    <span class="fu">c</span>(x0, y0), <span class="fu">c</span>(x0 <span class="sc">+</span> size, y0), <span class="fu">c</span>(x0 <span class="sc">+</span> size, y0 <span class="sc">+</span> size),</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>    <span class="fu">c</span>(x0, y0 <span class="sc">+</span> size), <span class="fu">c</span>(x0, y0)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  )))</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>}</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>regions <span class="ot">&lt;-</span> sf<span class="sc">::</span><span class="fu">st_sf</span>(</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">c</span>(<span class="st">&quot;North&quot;</span>, <span class="st">&quot;South&quot;</span>, <span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="at">label  =</span> <span class="fu">c</span>(<span class="st">&quot;North&quot;</span>, <span class="st">&quot;South&quot;</span>, <span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>),</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>  <span class="at">geometry =</span> sf<span class="sc">::</span><span class="fu">st_sfc</span>(</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>    <span class="fu">make_square</span>(<span class="dv">0</span>,       <span class="dv">140000</span>),</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>    <span class="fu">make_square</span>(<span class="dv">0</span>,            <span class="dv">0</span>),</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>    <span class="fu">make_square</span>( <span class="dv">140000</span>,  <span class="dv">70000</span>),</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>    <span class="fu">make_square</span>(<span class="sc">-</span><span class="dv">140000</span>,  <span class="dv">70000</span>),</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>    <span class="at">crs =</span> <span class="dv">3857</span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>  )</span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a>)</span></code></pre></div>
+<hr />
+</div>
+<div id="drag_map_prototype-full-parameter-reference" class="section level2">
+<h2><code>drag_map_prototype()</code> — full parameter reference</h2>
+<div id="data" class="section level3">
+<h3>Data</h3>
+<p>These three arguments identify the geometry and what to group or
+label.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>x</code></td>
+<td><em>(required)</em></td>
+<td>Projected <code>sf</code> object. Must not be in a geographic
+(lon/lat) CRS.</td>
+</tr>
+<tr class="even">
+<td><code>region_col</code></td>
+<td><em>(required)</em></td>
+<td>Column name that defines draggable groups.</td>
+</tr>
+<tr class="odd">
+<td><code>label_col</code></td>
+<td><code>region_col</code></td>
+<td>Column used for label text. Defaults to the grouping column.</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Minimal call — one grouping column used for both groups and labels</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>, <span class="at">open =</span> <span class="fu">interactive</span>())</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># Separate column for label text</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>, <span class="at">label_col =</span> <span class="st">&quot;label&quot;</span>, <span class="at">open =</span> <span class="fu">interactive</span>())</span></code></pre></div>
+<hr />
+</div>
+<div id="labels" class="section level3">
+<h3>Labels</h3>
+<p>Control whether labels appear and whether they can be dragged
+independently.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>labels</code></td>
+<td><code>TRUE</code></td>
+<td><code>TRUE</code> derives one label per region automatically.
+<code>FALSE</code> shows no labels. Supply a data frame from
+<code>as_drag_labels()</code> or <code>as_drag_annotations()</code> for
+custom labels.</td>
+</tr>
+<tr class="even">
+<td><code>draggable_labels</code></td>
+<td><code>TRUE</code></td>
+<td>When <code>TRUE</code>, labels can be moved independently. When
+<code>FALSE</code>, labels follow their region but cannot be
+repositioned on their own.</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># No labels</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>, <span class="at">labels =</span> <span class="cn">FALSE</span>, <span class="at">open =</span> <span class="fu">interactive</span>())</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># Labels follow regions but cannot be dragged separately</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>                   <span class="at">draggable_labels =</span> <span class="cn">FALSE</span>, <span class="at">open =</span> <span class="fu">interactive</span>())</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co"># Custom label data frame</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>custom_labels <span class="ot">&lt;-</span> <span class="fu">make_region_labels</span>(regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>, <span class="at">label_col =</span> <span class="st">&quot;label&quot;</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>                   <span class="at">labels =</span> custom_labels, <span class="at">open =</span> <span class="fu">interactive</span>())</span></code></pre></div>
+<hr />
+</div>
+<div id="label-styling" class="section level3">
+<h3>Label styling</h3>
+<p>Choose between three marker shapes for short text labels — rounded
+box, circle, or text-only — and control their sizes and font.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>label_marker</code></td>
+<td><code>TRUE</code></td>
+<td>Draw a visible marker shape behind label text. <code>FALSE</code> is
+a shortcut for <code>label_marker_shape = &quot;none&quot;</code>.</td>
+</tr>
+<tr class="even">
+<td><code>label_marker_shape</code></td>
+<td><code>&quot;rect&quot;</code></td>
+<td>Shape behind the label text: <code>&quot;rect&quot;</code> (rounded box),
+<code>&quot;circle&quot;</code>, or <code>&quot;none&quot;</code> (text only with an
+invisible drag target).</td>
+</tr>
+<tr class="odd">
+<td><code>label_text_size</code></td>
+<td><code>11</code></td>
+<td>Label text size in browser pixels. Applies to all label types.</td>
+</tr>
+<tr class="even">
+<td><code>label_width</code></td>
+<td><code>64</code></td>
+<td>Width of rounded-box label markers in pixels.</td>
+</tr>
+<tr class="odd">
+<td><code>label_height</code></td>
+<td><code>30</code></td>
+<td>Height of rounded-box label markers in pixels.</td>
+</tr>
+<tr class="even">
+<td><code>label_radius</code></td>
+<td><code>12</code></td>
+<td>Circle radius in pixels. Used when
+<code>label_marker_shape = &quot;circle&quot;</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>label_box_width</code></td>
+<td><code>150</code></td>
+<td>Width of draggable annotation box (info-box style) in pixels.</td>
+</tr>
+<tr class="even">
+<td><code>label_box_height</code></td>
+<td><code>72</code></td>
+<td>Height of draggable annotation box in pixels.</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Rounded-box markers (default) — adjust size and text</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">label_marker_shape =</span> <span class="st">&quot;rect&quot;</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">label_text_size    =</span> <span class="dv">12</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  <span class="at">label_width        =</span> <span class="dv">80</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>  <span class="at">label_height       =</span> <span class="dv">32</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="at">open =</span> <span class="fu">interactive</span>()</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>)</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co"># Circle markers</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>  <span class="at">label_marker_shape =</span> <span class="st">&quot;circle&quot;</span>,</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>  <span class="at">label_radius       =</span> <span class="dv">18</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a>  <span class="at">label_text_size    =</span> <span class="dv">11</span>,</span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a>  <span class="at">open =</span> <span class="fu">interactive</span>()</span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a>)</span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co"># Text only — no visible marker, just draggable text</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a>  <span class="at">label_marker_shape =</span> <span class="st">&quot;none&quot;</span>,</span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a>  <span class="at">label_text_size    =</span> <span class="dv">13</span>,</span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a>  <span class="at">open =</span> <span class="fu">interactive</span>()</span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a>)</span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co"># Annotation boxes (info-box style with connectors)</span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a>notes <span class="ot">&lt;-</span> <span class="fu">as_drag_annotations</span>(</span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a>  <span class="fu">make_region_labels</span>(regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>),</span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a>  <span class="at">width_px       =</span> <span class="dv">160</span>,</span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a>  <span class="at">height_px      =</span> <span class="dv">70</span>,</span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a>  <span class="at">connector      =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a>  <span class="at">connector_type =</span> <span class="st">&quot;elbow&quot;</span></span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a>)</span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a>  <span class="at">labels           =</span> notes,</span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a>  <span class="at">label_box_width  =</span> <span class="dv">160</span>,</span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a>  <span class="at">label_box_height =</span> <span class="dv">70</span>,</span>
+<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a>  <span class="at">open =</span> <span class="fu">interactive</span>()</span>
+<span id="cb4-42"><a href="#cb4-42" tabindex="-1"></a>)</span></code></pre></div>
+<hr />
+</div>
+<div id="connectors" class="section level3">
+<h3>Connectors</h3>
+<p>Connector lines link a label or annotation box back to its region
+anchor. They are only drawn for labels that have
+<code>connector = TRUE</code> in their label data frame — set that flag
+via <code>as_drag_annotations(..., connector = TRUE)</code> or
+<code>as_drag_labels()</code>. The line style (<code>&quot;straight&quot;</code>,
+<code>&quot;elbow&quot;</code>, <code>&quot;curve&quot;</code>, <code>&quot;squiggle&quot;</code>) is
+stored per-label in the <code>connector_type</code> column.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>connector_color</code></td>
+<td><code>&quot;#334155&quot;</code></td>
+<td>Browser connector line colour.</td>
+</tr>
+<tr class="even">
+<td><code>connector_linewidth</code></td>
+<td><code>1.3</code></td>
+<td>Connector line thickness in browser pixels.</td>
+</tr>
+<tr class="odd">
+<td><code>connector_linetype</code></td>
+<td><code>&quot;solid&quot;</code></td>
+<td>Browser connector line pattern: <code>&quot;solid&quot;</code>,
+<code>&quot;dashed&quot;</code>, or <code>&quot;dotted&quot;</code>.</td>
+</tr>
+<tr class="even">
+<td><code>connector_endpoint</code></td>
+<td><code>&quot;none&quot;</code></td>
+<td>Browser connector endpoint: <code>&quot;none&quot;</code> or
+<code>&quot;arrow&quot;</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>connector_smart</code></td>
+<td><code>FALSE</code></td>
+<td>Let the browser choose straight, elbow, or curved connector geometry
+from the current label displacement.</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">labels              =</span> notes,   <span class="co"># labels with connector = TRUE</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">connector_color     =</span> <span class="st">&quot;#334155&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">connector_linewidth =</span> <span class="dv">2</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">connector_linetype  =</span> <span class="st">&quot;dashed&quot;</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">connector_endpoint  =</span> <span class="st">&quot;arrow&quot;</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">connector_smart     =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="at">open =</span> <span class="fu">interactive</span>()</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>)</span></code></pre></div>
+<hr />
+</div>
+<div id="movement-context" class="section level3">
+<h3>Movement context</h3>
+<p>Movement context is optional and off by default. It helps explain
+where a moved region came from without changing the underlying offset
+data.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>show_origin_outlines</code></td>
+<td><code>FALSE</code></td>
+<td>Draw the original outline for regions with non-zero offsets.</td>
+</tr>
+<tr class="even">
+<td><code>show_movement_connectors</code></td>
+<td><code>FALSE</code></td>
+<td>Draw a line from each moved region’s original representative point
+to its current location.</td>
+</tr>
+<tr class="odd">
+<td><code>movement_connector_color</code></td>
+<td><code>&quot;#64748b&quot;</code></td>
+<td>Movement connector colour.</td>
+</tr>
+<tr class="even">
+<td><code>movement_connector_opacity</code></td>
+<td><code>0.72</code></td>
+<td>Movement connector opacity from 0 to 1.</td>
+</tr>
+<tr class="odd">
+<td><code>movement_connector_linewidth</code></td>
+<td><code>1.4</code></td>
+<td>Browser movement connector thickness in pixels.</td>
+</tr>
+<tr class="even">
+<td><code>movement_connector_linetype</code></td>
+<td><code>&quot;solid&quot;</code></td>
+<td>Movement connector pattern: <code>&quot;solid&quot;</code>,
+<code>&quot;dashed&quot;</code>, or <code>&quot;dotted&quot;</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>movement_connector_endpoint</code></td>
+<td><code>&quot;closed&quot;</code></td>
+<td>Movement connector endpoint: <code>&quot;closed&quot;</code>,
+<code>&quot;open&quot;</code>, or <code>&quot;none&quot;</code>.</td>
+</tr>
+<tr class="even">
+<td><code>show_drag_trail</code></td>
+<td><code>FALSE</code></td>
+<td>Browser-only fading outline trail while a region is actively
+dragged.</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">show_origin_outlines =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">show_movement_connectors =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="at">movement_connector_color =</span> <span class="st">&quot;#64748b&quot;</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  <span class="at">movement_connector_linetype =</span> <span class="st">&quot;dashed&quot;</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="at">movement_connector_endpoint =</span> <span class="st">&quot;open&quot;</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="at">show_drag_trail =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  <span class="at">open =</span> <span class="fu">interactive</span>()</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>)</span></code></pre></div>
+<p>Static exports support origin outlines and movement connectors
+too:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  regions,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">region_offsets =</span> region_offsets,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">show_origin_outlines =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">show_movement_connectors =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="at">movement_connector_linetype =</span> <span class="st">&quot;dotted&quot;</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>  <span class="at">movement_connector_endpoint =</span> <span class="st">&quot;closed&quot;</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>)</span></code></pre></div>
+<hr />
+</div>
+<div id="initial-positions" class="section level3">
+<h3>Initial positions</h3>
+<p>Supply previously exported offset tables to pre-load a saved layout
+so dragging can continue from where it left off.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>region_offsets</code></td>
+<td><code>NULL</code></td>
+<td>Data frame with columns <code>region</code>, <code>dx_m</code>,
+<code>dy_m</code>. All regions start at zero when
+<code>NULL</code>.</td>
+</tr>
+<tr class="even">
+<td><code>label_offsets</code></td>
+<td><code>NULL</code></td>
+<td>Data frame with columns <code>label_id</code>, <code>region</code>,
+<code>dx_m</code>, <code>dy_m</code>. All labels start at zero when
+<code>NULL</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Resume from previously downloaded CSVs</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>region_csv <span class="ot">&lt;-</span> <span class="fu">read_offsets</span>(<span class="st">&quot;drag_region_offsets.csv&quot;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>label_csv  <span class="ot">&lt;-</span> <span class="fu">read_label_state</span>(<span class="st">&quot;drag_label_offsets.csv&quot;</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  <span class="at">region_offsets =</span> region_csv,</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>  <span class="at">label_offsets  =</span> label_csv,</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="at">open =</span> <span class="fu">interactive</span>()</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>)</span></code></pre></div>
+<p><code>read_label_offsets()</code> is retained as an alias for
+<code>read_label_state()</code>, and <code>apply_label_offsets()</code>
+is retained as an alias for <code>apply_label_state()</code>. Likewise,
+<code>make_labels()</code> remains an alias for
+<code>make_region_labels()</code> for older scripts.</p>
+<p>If the offsets were exported as a Spatial Studio project ZIP, use the
+one-line project renderer instead of wiring the CSV files together
+manually:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">render_dragmapr_project</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="st">&quot;dragmapr-project.zip&quot;</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">file =</span> <span class="st">&quot;dragged-map.png&quot;</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>)</span></code></pre></div>
+<hr />
+</div>
+<div id="rstudio-addin" class="section level3">
+<h3>RStudio addin</h3>
+<p>In RStudio, install the package and use <strong>Addins &gt; Launch
+dragmapr</strong> to open a compact prototype gadget. The addin looks
+for <code>sf</code> objects in <code>.GlobalEnv</code>, lets you choose
+the region and label columns, and assigns <code>region_offsets</code>
+and <code>label_offsets</code> when you click <strong>Done</strong>.
+Create or load the <code>sf</code> object before opening the addin. If
+you call <code>dragmapr_addin()</code> directly, pass <code>env =</code>
+to work with another environment.</p>
+<hr />
+</div>
+<div id="colour-palette" class="section level3">
+<h3>Colour palette</h3>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>region_palette</code></td>
+<td><code>NULL</code></td>
+<td>Named character vector mapping each region value to a hex colour
+string. Uses a built-in 8-colour cycling palette when
+<code>NULL</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Matching the interactive palette to a
+<code>render_dragged_map()</code> call makes the draggable preview and
+the final static image look identical.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>my_palette <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="at">North =</span> <span class="st">&quot;#4C78A8&quot;</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">South =</span> <span class="st">&quot;#F58518&quot;</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">East  =</span> <span class="st">&quot;#54A24B&quot;</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="at">West  =</span> <span class="st">&quot;#B279A2&quot;</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>)</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="at">region_palette =</span> my_palette,</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  <span class="at">show_legend    =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>  <span class="at">open =</span> <span class="fu">interactive</span>()</span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a>)</span></code></pre></div>
+<hr />
+</div>
+<div id="legend" class="section level3">
+<h3>Legend</h3>
+<p>A compact colour legend can be embedded directly inside the browser
+helper. It is hidden by default because many maps are labelled and need
+no legend.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>show_legend</code></td>
+<td><code>FALSE</code></td>
+<td>Show a colour legend in the helper.</td>
+</tr>
+<tr class="even">
+<td><code>max_legend_keys</code></td>
+<td><code>25</code></td>
+<td>Suppress the legend automatically when the number of groups exceeds
+this value. Set to <code>Inf</code> to always show it regardless of
+group count.</td>
+</tr>
+<tr class="odd">
+<td><code>legend_position</code></td>
+<td><code>&quot;bottom&quot;</code></td>
+<td>Where the legend appears: <code>&quot;bottom&quot;</code>, <code>&quot;top&quot;</code>,
+<code>&quot;left&quot;</code>, <code>&quot;right&quot;</code>, or <code>&quot;none&quot;</code>.</td>
+</tr>
+<tr class="even">
+<td><code>legend_title</code></td>
+<td><code>&quot;Region&quot;</code></td>
+<td>Title shown above the legend keys.</td>
+</tr>
+<tr class="odd">
+<td><code>legend_values</code></td>
+<td><code>NULL</code></td>
+<td>Optional character vector of region values to include in the legend.
+<code>NULL</code> includes all values.</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="at">region_palette  =</span> my_palette,</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="at">show_legend     =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="at">legend_position =</span> <span class="st">&quot;bottom&quot;</span>,   <span class="co"># &quot;top&quot; | &quot;left&quot; | &quot;right&quot; | &quot;none&quot;</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  <span class="at">legend_title    =</span> <span class="st">&quot;Region&quot;</span>,</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  <span class="at">legend_values   =</span> <span class="fu">c</span>(<span class="st">&quot;North&quot;</span>, <span class="st">&quot;East&quot;</span>),</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>  <span class="at">max_legend_keys =</span> <span class="dv">25</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  <span class="at">open =</span> <span class="fu">interactive</span>()</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>)</span></code></pre></div>
+<p>Use <code>label_values</code> when an app should temporarily display
+only selected labels while preserving all label offsets:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">label_values =</span> <span class="fu">c</span>(<span class="st">&quot;North&quot;</span>, <span class="st">&quot;East&quot;</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="at">open =</span> <span class="fu">interactive</span>()</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>)</span></code></pre></div>
+<hr />
+</div>
+<div id="output-file-and-display" class="section level3">
+<h3>Output file and display</h3>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Argument</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>file</code></td>
+<td><code>&quot;drag-map.html&quot;</code></td>
+<td>File path for the written standalone HTML.</td>
+</tr>
+<tr class="even">
+<td><code>open</code></td>
+<td><code>FALSE</code></td>
+<td>Open the file in the default browser via <code>browseURL()</code>
+after writing.</td>
+</tr>
+<tr class="odd">
+<td><code>side_panel</code></td>
+<td><code>TRUE</code></td>
+<td>Show the built-in copy/download side panel. Shiny apps that provide
+their own export controls can set this to <code>FALSE</code> to reclaim
+the full canvas.</td>
+</tr>
+<tr class="even">
+<td><code>map_background</code></td>
+<td><code>&quot;white&quot;</code></td>
+<td>Helper background: <code>&quot;white&quot;</code>, <code>&quot;transparent&quot;</code>,
+<code>&quot;light_grid&quot;</code>, or <code>&quot;dark&quot;</code>.</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># Write to a chosen path without opening (e.g. CI, server, or Shiny)</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="at">file       =</span> <span class="st">&quot;output/my_map.html&quot;</span>,</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="at">map_background =</span> <span class="st">&quot;light_grid&quot;</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="at">side_panel =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>  <span class="at">open       =</span> <span class="cn">FALSE</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>)</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co"># Embedded in a Shiny app — hide the panel; the app provides its own controls</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="fu">drag_map_prototype</span>(</span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>  regions, <span class="at">region_col =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>  <span class="at">side_panel =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a>  <span class="at">file       =</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">&quot;.html&quot;</span>)</span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a>)</span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="optional-static-rendering" class="section level2">
+<h2>Optional: Static rendering</h2>
+<p>When you need a reproducible <code>ggplot2</code> image, pass the
+exported offset tables to <code>render_dragged_map()</code>. The data
+frames below stand in for downloaded CSVs:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>region_offsets <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">c</span>(<span class="st">&quot;North&quot;</span>, <span class="st">&quot;South&quot;</span>, <span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>),</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">dx_m   =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>,  <span class="dv">60000</span>, <span class="sc">-</span><span class="dv">60000</span>),</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">dy_m   =</span> <span class="fu">c</span>(<span class="dv">50000</span>, <span class="sc">-</span><span class="dv">50000</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>)</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>label_state <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="at">label_id =</span> <span class="fu">c</span>(<span class="st">&quot;North&quot;</span>, <span class="st">&quot;South&quot;</span>, <span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>),</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>  <span class="at">region   =</span> <span class="fu">c</span>(<span class="st">&quot;North&quot;</span>, <span class="st">&quot;South&quot;</span>, <span class="st">&quot;East&quot;</span>, <span class="st">&quot;West&quot;</span>),</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>  <span class="at">dx_m     =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>,  <span class="dv">25000</span>, <span class="sc">-</span><span class="dv">25000</span>),</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>  <span class="at">dy_m     =</span> <span class="fu">c</span>(<span class="dv">30000</span>, <span class="sc">-</span><span class="dv">30000</span>, <span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>)</span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>  regions,</span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>  <span class="at">region_offsets =</span> region_offsets,</span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a>  <span class="at">region_col     =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a>  <span class="at">label_col      =</span> <span class="st">&quot;label&quot;</span>,</span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a>  <span class="at">label_offsets  =</span> label_state,</span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a>  <span class="at">title          =</span> <span class="st">&quot;Synthetic draggable map&quot;</span></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>The same annotation types available in the interactive helper work in
+static output:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>notes <span class="ot">&lt;-</span> <span class="fu">as_drag_annotations</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="at">label_id =</span> <span class="st">&quot;east-note&quot;</span>,</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">region   =</span> <span class="st">&quot;East&quot;</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="at">label    =</span> <span class="st">&quot;The East label can become a longer draggable note.&quot;</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="at">x =</span> <span class="dv">210000</span>, <span class="at">y =</span> <span class="dv">120000</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>), <span class="at">connector =</span> <span class="cn">TRUE</span>, <span class="at">connector_type =</span> <span class="st">&quot;squiggle&quot;</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="fu">render_dragged_map</span>(</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>  regions,</span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>  <span class="at">region_offsets      =</span> region_offsets,</span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a>  <span class="at">region_col          =</span> <span class="st">&quot;region&quot;</span>,</span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a>  <span class="at">labels              =</span> notes,</span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a>  <span class="at">label_offsets       =</span> <span class="fu">data.frame</span>(</span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a>    <span class="at">label_id =</span> <span class="st">&quot;east-note&quot;</span>, <span class="at">region =</span> <span class="st">&quot;East&quot;</span>,</span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a>    <span class="at">dx_m =</span> <span class="dv">80000</span>, <span class="at">dy_m =</span> <span class="dv">45000</span></span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a>  ),</span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a>  <span class="at">connector_linewidth =</span> <span class="fl">0.8</span>,</span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a>  <span class="at">connector_linetype  =</span> <span class="st">&quot;dotted&quot;</span>,</span>
+<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a>  <span class="at">connector_endpoint  =</span> <span class="st">&quot;arrow&quot;</span>,</span>
+<span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a>  <span class="at">legend_title        =</span> <span class="st">&quot;Region&quot;</span>,</span>
+<span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a>  <span class="at">map_background      =</span> <span class="st">&quot;light_grid&quot;</span>,</span>
+<span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a>  <span class="at">title               =</span> <span class="st">&quot;Static output with an annotation box&quot;</span></span>
+<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<hr />
+</div>
+<div id="running-examples" class="section level2">
+<h2>Running examples</h2>
+<p>Installed example scripts live under
+<code>system.file(&quot;examples&quot;, package = &quot;dragmapr&quot;)</code>. To exercise
+the full package surface non-interactively:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;smoke_examples.R&quot;</span>, <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span></code></pre></div>
+<p>Shiny examples launch interactive apps and must be run separately.
+See the <a href="shiny-workflows.html">Shiny workflows vignette</a> for
+a full walkthrough, or run any example directly:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">interactive</span>()) {</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  shiny<span class="sc">::</span><span class="fu">runApp</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;shiny_draggable_plot.R&quot;</span>,   <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  shiny<span class="sc">::</span><span class="fu">runApp</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;shiny_custom_labels.R&quot;</span>,    <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  shiny<span class="sc">::</span><span class="fu">runApp</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;shiny_draggable_export.R&quot;</span>, <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>  shiny<span class="sc">::</span><span class="fu">runApp</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;shiny_spatial_studio.R&quot;</span>,   <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>  shiny<span class="sc">::</span><span class="fu">runApp</span>(<span class="fu">system.file</span>(<span class="st">&quot;examples&quot;</span>, <span class="st">&quot;shiny_static_export.R&quot;</span>,    <span class="at">package =</span> <span class="st">&quot;dragmapr&quot;</span>))</span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2629 @@
+<!doctype html>
+<html lang="en" class="__HTML_CLASS__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dragmapr prototype</title>
+<script>
+__D3__
+</script>
+<style>
+body { margin: 0; font-family: system-ui, sans-serif; color: #172033; }
+[hidden] { display: none !important; }
+main { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: 100vh; height: 100vh; overflow: hidden; }
+body.bg-transparent, body.bg-transparent svg { background: transparent; }
+body.bg-white svg { background: #fbfcfe; }
+body.bg-light-grid svg {
+  background-color: #fbfcfe;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+body.bg-dark { background: #111827; color: #e5e7eb; }
+body.bg-dark svg { background: #111827; }
+html.no-side-panel main { grid-template-columns: minmax(0, 1fr); }
+html.no-side-panel aside { display: none; }
+.map-scroll-area {
+  overflow: auto;
+  width: 100%;
+  height: 100%;    /* fill the bounded grid row, not the full viewport */
+  min-height: 0;   /* prevent grid track from growing to content size */
+  position: relative;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.map-scroll-area::-webkit-scrollbar { width: 8px; height: 8px; }
+.map-scroll-area::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+.map-scroll-area::-webkit-scrollbar-track { background: transparent; }
+svg {
+  width: 7200px;
+  height: 4800px;
+  display: block;
+  background: #fbfcfe;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+aside { border-left: 1px solid #d8dee8; padding: 16px; }
+button { min-height: 34px; padding: 0 12px; border: 1px solid #d8dee8; background: #f7f8fb; border-radius: 6px; cursor: pointer; font-size: 13px; color: #172033; white-space: nowrap; transition: background .12s; }
+button:hover { background: #eef1f7; border-color: #b0b8cc; }
+button:active { background: #e2e7f0; }
+button.reset-btn { background: #fff0f0; border-color: #f5c2c2; color: #c0392b; }
+button.reset-btn:hover { background: #ffe4e4; border-color: #e08080; }
+.btn-group { display: flex; gap: 6px; margin-top: 8px; }
+.btn-group-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #64748b; margin: 16px 0 0; }
+.btn-row-reset { margin-top: 12px; border-top: 1px solid #e8ecf2; padding-top: 12px; }
+textarea { width: 100%; height: 28vh; margin-top: 8px; font: 12px/1.35 ui-monospace, Consolas, monospace; }
+h2 { font-size: 13px; margin: 16px 0 0; }
+.region path { stroke: white; stroke-width: 0.8; vector-effect: non-scaling-stroke; cursor: grab; }
+.region.is-active path { stroke: #111827; stroke-width: 1.8; }
+.leaf-proxy { stroke: white; stroke-width: 1.15; vector-effect: non-scaling-stroke; pointer-events: none; shape-rendering: geometricPrecision; }
+.leaf-proxy path { pointer-events: none; }
+.origin-outline path { fill: none; stroke: #64748b; stroke-width: 1.25; stroke-dasharray: 6 5; opacity: 0.58; vector-effect: non-scaling-stroke; pointer-events: none; }
+.movement-connector { fill: none; stroke-linecap: round; pointer-events: none; }
+.movement-band { stroke-linecap: round; pointer-events: none; }
+.trail-outline path { fill: none; stroke: #64748b; stroke-width: 0.85; vector-effect: non-scaling-stroke; pointer-events: none; }
+.connector { fill: none; stroke: #334155; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: 0.82; pointer-events: none; }
+.connector.dashed { stroke-dasharray: 9 6; }
+.connector.dotted { stroke-dasharray: 2 6; }
+.label rect, .label circle { fill: white; stroke: #111827; stroke-width: 1.1; }
+.label rect { filter: none !important; }
+svg * { filter: none !important; }
+.label rect.drag-hit { fill: transparent; stroke: transparent; filter: none; }
+.label text { font-size: 11px; font-weight: 800; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.label.box text { font-weight: 650; text-anchor: start; dominant-baseline: hanging; }
+.branch-return { cursor: default; }
+.branch-return rect.frame {
+  fill: rgba(124, 58, 237, 0.05);
+  stroke: #7c3aed;
+  stroke-width: 2;
+  stroke-dasharray: 7 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: fill 160ms ease;
+}
+.branch-return rect.frame-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  vector-effect: non-scaling-stroke;
+  pointer-events: visibleStroke;
+}
+.branch-return.is-draggable { cursor: grab; }
+.branch-return.is-draggable:active { cursor: grabbing; }
+.branch-return.is-draggable:hover rect.frame { fill: rgba(124, 58, 237, 0.1); }
+.branch-return.is-locked rect.frame { fill: rgba(124, 58, 237, 0.028); stroke-opacity: 0.58; }
+.branch-return.is-dragging rect.frame { fill: rgba(124, 58, 237, 0.115); stroke-width: 2.35; }
+.branch-return.is-locked text { opacity: 0.62; }
+.branch-return text {
+  fill: #6d28d9;
+  font-size: 12px;
+  font-weight: 800;
+  dominant-baseline: middle;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 4px;
+  pointer-events: none;
+}
+.identity-badge {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 2;
+  display: none;
+  max-width: min(360px, calc(100vw - 40px));
+  padding: 8px 10px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  color: #172033;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  pointer-events: none;
+}
+.identity-badge.is-visible { display: block; }
+.identity-badge span { color: #64748b; font-weight: 650; margin-right: 4px; }
+.drag-legend {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  gap: 5px;
+  max-width: min(280px, calc(100vw - 40px));
+  max-height: min(42vh, 340px);
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  color: #172033;
+  font-size: 11px;
+  pointer-events: auto;
+}
+.drag-legend.bottom { left: 50%; bottom: 14px; transform: translateX(-50%); }
+.drag-legend.top    { left: 50%; top:    14px; transform: translateX(-50%); }
+.drag-legend.left   { left: 14px; top: 50%; transform: translateY(-50%); }
+.drag-legend.right  { right: 14px; top: 50%; transform: translateY(-50%); }
+/* When the side panel is visible (340 px), shift right/top legends left so
+   they land inside the SVG column rather than over the aside panel. */
+html:not(.no-side-panel) .drag-legend.right { right: calc(340px + 14px); }
+html:not(.no-side-panel) .drag-legend.top   { left: calc(50% - 170px); }
+.legend-item { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.legend-title { font-weight: 800; color: #172033; margin-bottom: 2px; }
+.legend-swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(15, 23, 42, 0.18); flex: 0 0 auto; }
+.legend-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.bg-dark .drag-legend {
+  background: rgba(17, 24, 39, 0.94);
+  border-color: rgba(248, 250, 252, 0.24);
+  color: #f8fafc;
+}
+body.bg-dark .legend-title,
+body.bg-dark .legend-label { color: #f8fafc; }
+</style>
+</head>
+<body>
+<main>
+  <div id="identity-badge" class="identity-badge" aria-live="polite" hidden></div>
+  <div id="drag-legend" class="drag-legend" hidden></div>
+  <div class="map-scroll-area" id="map-scroll-area">
+    <svg id="map"></svg>
+  </div>
+  <aside>
+    <h1>dragmapr</h1>
+    <p>Drag grouped map regions and labels, then export offsets.</p>
+    <div class="btn-group-label">Regions</div>
+    <div class="btn-group">
+      <button id="copy-regions">Copy</button>
+      <button id="download-regions">Download</button>
+    </div>
+    <div class="btn-group-label">Labels</div>
+    <div class="btn-group">
+      <button id="copy-labels">Copy</button>
+      <button id="download-labels">Download</button>
+    </div>
+    <div class="btn-row-reset">
+      <button id="reset" class="reset-btn">Reset all positions</button>
+    </div>
+    <h2>Region offsets</h2>
+    <textarea id="region-csv" spellcheck="false"></textarea>
+    <h2 id="label-heading">Label offsets</h2>
+    <textarea id="label-csv" spellcheck="false"></textarea>
+  </aside>
+</main>
+<script>
+const geojson = __GEOJSON__;
+let labelRows = __LABELS__;
+const initialRegionOffsets = __REGION_OFFSETS__;
+const initialLabelOffsets = __LABEL_OFFSETS__;
+const options = __OPTIONS__;
+document.documentElement.classList.toggle("no-side-panel", options.sidePanel === false);
+const svg = d3.select("#map");
+const palette = ["#2166ac", "#d73027", "#1a9850", "#984ea3", "#ff7f00", "#a65628", "#f781bf", "#999999"];
+syncBackground();
+// Natural-order comparator: "1" < "2" < "10" rather than "1" < "10" < "2".
+function naturalCompare(a, b) {
+  const re = /(\d+)|(\D+)/g;
+  const pa = String(a).match(re) || [];
+  const pb = String(b).match(re) || [];
+  const n = Math.max(pa.length, pb.length);
+  for (let i = 0; i < n; i++) {
+    if (i >= pa.length) return -1;
+    if (i >= pb.length) return  1;
+    const na = Number(pa[i]);
+    const nb = Number(pb[i]);
+    if (!Number.isNaN(na) && !Number.isNaN(nb)) {
+      if (na !== nb) return na - nb;
+    } else {
+      if (pa[i] < pb[i]) return -1;
+      if (pa[i] > pb[i]) return  1;
+    }
+  }
+  return 0;
+}
+// Branch-bloom transition / selective bloom. `{}` (serialized NULL) = off.
+// When the host arms bloom, features also carry `drag_child_region` and
+// expand/collapse happens fully client-side (no iframe rebuild).
+const branchTransitionPayload = options.branchTransition;
+const branchTransition = (branchTransitionPayload &&
+                 (branchTransitionPayload.groups ||
+                  branchTransitionPayload.childRegionCol))
+  ? branchTransitionPayload
+  : null;
+// jsonlite serializes NULL as `{}`, so any payload field that should be an
+// array must be coerced defensively before use.
+function asArray(v) {
+  return Array.isArray(v) ? v : [];
+}
+let bloomBoundaryOn = !branchTransition || branchTransition.boundary !== false;
+let expandedParents = new Set(
+  asArray(branchTransition && branchTransition.expanded).map(String)
+);
+
+function featureParentKey(f) {
+  return String(f.properties.drag_region);
+}
+function featureChildKey(f) {
+  return f.properties.drag_child_region != null
+    ? String(f.properties.drag_child_region)
+    : featureParentKey(f);
+}
+function featureIsShell(f) {
+  return !!f.properties.drag_shell;
+}
+function featureActiveKey(f) {
+  if (featureIsShell(f)) return featureParentKey(f);
+  return expandedParents.has(featureParentKey(f))
+    ? featureChildKey(f)
+    : featureParentKey(f);
+}
+
+// Parents that have a dissolved shell feature. When a shell exists, the
+// collapsed view shows only the shell (clean parent outline) and the child
+// features stay hidden until that parent is expanded.
+const shellParents = new Set();
+for (const f of geojson.features) {
+  if (featureIsShell(f)) shellParents.add(featureParentKey(f));
+}
+
+function featureVisible(f) {
+  const pk = featureParentKey(f);
+  if (featureIsShell(f)) return !expandedParents.has(pk);
+  if (!shellParents.has(pk)) return true;
+  return expandedParents.has(pk);
+}
+
+// ---- Branch state machine (dual-level DOM) ----------------------------------
+// When bloom is armed with dissolved shells, both levels stay mounted in the
+// SVG and bloom/unbloom only animates visibility and transforms. Every user
+// action claims a version; stale callbacks may finish but cannot commit.
+// Logical truth lives in branchState; SVG attributes are outputs of it.
+const dualDom = !!(branchTransition && shellParents.size > 0);
+const branchState = new Map();    // parent key -> collapsed|expanding|expanded|collapsing
+const branchVersion = new Map();  // parent key -> claim counter
+const branchDebug = !!(branchTransition && branchTransition.debug);
+
+function logBranch(message, details) {
+  if (!branchDebug || !window.console) return;
+  console.debug(`[dragmapr branch] ${message}`, details || {});
+}
+
+// child key -> parent key (and the reverse) for the armed hierarchy.
+const childParentIndex = new Map();
+const parentChildIndex = new Map();
+for (const f of geojson.features) {
+  if (featureIsShell(f)) continue;
+  const pk = featureParentKey(f);
+  const ck = featureChildKey(f);
+  if (ck !== pk) {
+    childParentIndex.set(ck, pk);
+    if (!parentChildIndex.has(pk)) parentChildIndex.set(pk, new Set());
+    parentChildIndex.get(pk).add(ck);
+  }
+}
+
+function branchExpandedLike(p) {
+  const st = branchState.get(String(p));
+  return st === "expanded" || st === "expanding";
+}
+
+function syncExpandedFromBranches() {
+  const next = new Set();
+  for (const [p, st] of branchState) {
+    if (st === "expanded" || st === "expanding") next.add(p);
+  }
+  expandedParents = next;
+}
+
+function nextBranchVersion(p) {
+  const v = (branchVersion.get(String(p)) || 0) + 1;
+  branchVersion.set(String(p), v);
+  return v;
+}
+
+function isCurrentBranchVersion(p, v) {
+  return branchVersion.get(String(p)) === v;
+}
+
+function branchNodes(p) {
+  const kids = parentChildIndex.get(String(p)) || new Set();
+  return {
+    shell: root ? root.selectAll("g.region")
+      .filter(d => String(d) === String(p)) : null,
+    children: root ? root.selectAll("g.region")
+      .filter(d => kids.has(String(d))) : null,
+    boundary: branchBoundaryLayer ? branchBoundaryLayer.selectAll("g.branch-return")
+      .filter(g => String(g.id) === String(p)) : null,
+    leafProxy: leafProxyLayer ? leafProxyLayer.selectAll("path.leaf-proxy")
+      .filter(g => String(g.parent) === String(p)) : null
+  };
+}
+
+function interruptBranch(p) {
+  const n = branchNodes(p);
+  if (n.shell) n.shell.interrupt();
+  if (n.children) n.children.interrupt();
+  if (n.boundary) n.boundary.interrupt();
+  if (n.leafProxy) n.leafProxy.interrupt().remove();
+  if (typeof labelLayer !== "undefined" && labelLayer) {
+    labelLayer.selectAll("g.label")
+      .filter(d => d && d.label_level != null &&
+        String(d.label_parent != null ? d.label_parent : d.region) === String(p))
+      .interrupt();
+  }
+  svg.selectAll("path.connector")
+    .filter(d => d && d.label_level != null &&
+      String(d.label_parent != null ? d.label_parent : d.region) === String(p))
+    .interrupt();
+}
+
+// Branch labels of one level (dual labels only).
+function branchLabelSel(p, level) {
+  if (typeof labelLayer === "undefined" || !labelLayer || !hasDualLabels()) {
+    return null;
+  }
+  return labelLayer.selectAll("g.label").filter(d =>
+    labelParentOf(d) === String(p) && labelLevelOf(d) === level);
+}
+
+function branchConnectorSel(p, level) {
+  if (!hasDualLabels()) return null;
+  return svg.selectAll("path.connector").filter(d =>
+    labelParentOf(d) === String(p) && labelLevelOf(d) === level);
+}
+
+function nodeLayoutLocked(node) {
+  if (d3.active(node)) return true;
+  const d = node && node.__data__;
+  if (!d) return false;
+  if (d.label_level != null) {
+    const st = branchState.get(labelParentOf(d));
+    return st === "expanding" || st === "collapsing";
+  }
+  const key = String(d);
+  const parent = childParentIndex.get(key) || key;
+  const st = branchState.get(parent);
+  return st === "expanding" || st === "collapsing";
+}
+
+// Claim ownership of a branch: bump the version, stop every running
+// animation on it, set the new logical state. Returns the claim token.
+function claimBranch(p, st) {
+  const v = nextBranchVersion(p);
+  interruptBranch(p);
+  branchState.set(String(p), st);
+  syncExpandedFromBranches();
+  return v;
+}
+
+let regions = [];
+let grouped = null;
+let mountedRegions = [];
+let groupedMounted = null;
+let regionOffsets = new Map();
+
+// Mounted key: in dual-DOM mode every child mounts at its child key and
+// every shell at its parent key, regardless of expansion state.
+function featureMountKey(f) {
+  if (!dualDom) return featureActiveKey(f);
+  return featureIsShell(f) ? featureParentKey(f) : featureChildKey(f);
+}
+
+function mountGroupFeatures(key) {
+  const g = (dualDom ? groupedMounted : grouped) || grouped;
+  return (g && g.get(String(key))) || [];
+}
+
+// Whether a mounted group should be visible right now (dual-DOM only).
+function regionVisibleNow(key) {
+  if (!dualDom) return true;
+  const k = String(key);
+  if (shellParents.has(k)) return !branchExpandedLike(k);
+  const p = childParentIndex.get(k);
+  return p ? branchExpandedLike(p) : true;
+}
+
+function regionOpacityNow(key) {
+  if (!dualDom) return null;
+  const k = String(key);
+  if (shellParents.has(k) && branchExpandedLike(k)) return branchParentGhostOpacity();
+  return regionVisibleNow(k) ? 1 : 0;
+}
+
+function rebuildGrouping(preserveOffsets) {
+  const old = regionOffsets;
+  // `regions`/`grouped` keep their historical meaning: the ACTIVE view
+  // (what csv export, broadcasts, legend, and labels should see).
+  grouped = d3.group(geojson.features.filter(featureVisible), featureActiveKey);
+  regions = Array.from(grouped.keys()).sort(naturalCompare);
+  if (dualDom) {
+    groupedMounted = d3.group(geojson.features, featureMountKey);
+    mountedRegions = Array.from(groupedMounted.keys()).sort(naturalCompare);
+  } else {
+    groupedMounted = grouped;
+    mountedRegions = regions;
+  }
+  const offsetKeys = dualDom ? mountedRegions : regions;
+  regionOffsets = new Map(offsetKeys.map(d => [
+    d,
+    (preserveOffsets && old && old.get(d))
+      ? old.get(d)
+      : {dx_m: 0, dy_m: 0}
+  ]));
+}
+// Initialise branch states (before the first grouping build so the active
+// view matches any pre-expanded branches from the host).
+if (dualDom) {
+  for (const p of shellParents) {
+    branchState.set(String(p), expandedParents.has(String(p)) ? "expanded" : "collapsed");
+  }
+  syncExpandedFromBranches();
+}
+rebuildGrouping(false);
+for (const row of initialRegionOffsets || []) {
+  const region = String(row.region);
+  if (regionOffsets.has(region)) {
+    regionOffsets.set(region, cleanOffset(row));
+  }
+}
+let labelOffsets = new Map(labelRows.map(d => [String(d.label_id), {dx_m: 0, dy_m: 0}]));
+for (const row of initialLabelOffsets || []) {
+  const labelId = String(row.label_id);
+  if (labelOffsets.has(labelId)) {
+    labelOffsets.set(labelId, cleanOffset(row));
+  }
+}
+const bounds = coordBounds(geojson);
+let projection, path, metricScale, originLayer, movementConnectorLayer, movementBandLayer, trailLayer, root, leafProxyLayer, labelLayer;
+let mapGroup = null;
+let panState = null;
+let panTranslate = {x: 0, y: 0};
+let layoutFrame = null;
+let activeDragRegion = null;
+let badgeTimer = null;
+let trailSnapshots = [];
+let trailLastScreenX = 0;
+let trailLastScreenY = 0;
+let branchBoundaryLayer = null;
+let branchBoundaryData = null;
+let dragMovedPx = 0;
+let bloomAnimUntil = 0;
+let deferredRenderTimer = null;
+let preserveViewOnce = false;
+
+// Below this distance a frame/region gesture counts as a click, not a drag.
+function clickThresholdPx() {
+  const t = branchTransition ? Number(branchTransition.boundaryDragThreshold) : NaN;
+  return Number.isFinite(t) && t > 0 ? t : 6;
+}
+
+function branchBoundaryBehavior() {
+  return String((branchTransition && branchTransition.boundaryBehavior) || "drag").toLowerCase();
+}
+
+function branchFrameVisible(id) {
+  if (!dualDom || !bloomBoundaryOn) return !dualDom && bloomBoundaryOn;
+  const st = branchState.get(String(id));
+  return st === "expanded" || st === "expanding" || st === "collapsing";
+}
+
+function branchFrameDraggable(id) {
+  if (!dualDom || !bloomBoundaryOn) {
+    return bloomBoundaryOn && branchBoundaryBehavior() === "drag";
+  }
+  return branchBoundaryBehavior() === "drag" && branchState.get(String(id)) === "expanded";
+}
+
+function syncBranchFrameInteractivity() {
+  if (!branchBoundaryLayer || !branchBoundaryData) return;
+  branchBoundaryLayer.selectAll("g.branch-return")
+    .classed("is-draggable", g => branchFrameDraggable(g.id))
+    .classed("is-locked", g => branchFrameVisible(g.id) && !branchFrameDraggable(g.id))
+    .attr("pointer-events", g => branchFrameDraggable(g.id) ? null : "none");
+}
+const allowedParentOrigin = parentOrigin();
+
+// Re-render, but never in the middle of a bloom animation (a full render
+// resets region transforms and would cut the animation short).
+function renderSoon() {
+  const wait = Math.max(0, bloomAnimUntil - Date.now()) + 80;
+  if (deferredRenderTimer) window.clearTimeout(deferredRenderTimer);
+  deferredRenderTimer = window.setTimeout(function() {
+    deferredRenderTimer = null;
+    preserveViewOnce = true;
+    render();
+  }, wait);
+}
+
+function parentOrigin() {
+  if (!document.referrer) return "*";
+  try {
+    return new URL(document.referrer).origin;
+  } catch (e) {
+    return "*";
+  }
+}
+
+function messageTargetOrigin() {
+  return allowedParentOrigin === "null" ? "*" : allowedParentOrigin;
+}
+
+function validMessageOrigin(event) {
+  return allowedParentOrigin === "*" ||
+    event.origin === allowedParentOrigin ||
+    event.origin === window.location.origin ||
+    event.origin === "null";
+}
+
+function color(region) {
+  if (options.regionPalette && options.regionPalette[region]) {
+    return options.regionPalette[region];
+  }
+  return palette[regions.indexOf(region) % palette.length];
+}
+
+function backgroundClass(value) {
+  const bg = String(value || "white").toLowerCase().replace("_", "-");
+  return ["white", "transparent", "light-grid", "dark"].includes(bg) ? `bg-${bg}` : "bg-white";
+}
+
+function syncBackground() {
+  document.body.classList.remove("bg-white", "bg-transparent", "bg-light-grid", "bg-dark");
+  document.body.classList.add(backgroundClass(options.mapBackground));
+}
+
+function markerShape() {
+  if (options.labelMarker === false) return "none";
+  const shape = String(options.labelMarkerShape || (options.labelMarker ? "rect" : "none")).toLowerCase();
+  return ["rect", "circle", "none"].includes(shape) ? shape : "rect";
+}
+
+function walkCoords(coords, fn) {
+  if (typeof coords[0] === "number") {
+    fn(coords);
+    return;
+  }
+  for (const child of coords) walkCoords(child, fn);
+}
+
+function coordBounds(collection) {
+  let xmin = Infinity, ymin = Infinity, xmax = -Infinity, ymax = -Infinity;
+  for (const feature of collection.features) {
+    walkCoords(feature.geometry.coordinates, ([x, y]) => {
+      xmin = Math.min(xmin, x);
+      xmax = Math.max(xmax, x);
+      ymin = Math.min(ymin, y);
+      ymax = Math.max(ymax, y);
+    });
+  }
+  return { xmin, ymin, xmax, ymax };
+}
+
+function fit() {
+  // Use the visible scroll-area dimensions for scale computation so the
+  // initial layout fills the viewport, not the large canvas.
+  const wrapper = document.getElementById("map-scroll-area");
+  const viewW = (wrapper && wrapper.clientWidth  > 0) ? wrapper.clientWidth  : 900;
+  const viewH = (wrapper && wrapper.clientHeight > 0) ? wrapper.clientHeight : 650;
+  // Canvas dimensions (must match SVG CSS width/height above).
+  const canvasW = 7200;
+  const canvasH = 4800;
+  const pad = 24;
+  const sx = (viewW - pad * 2) / (bounds.xmax - bounds.xmin);
+  const sy = (viewH - pad * 2) / (bounds.ymax - bounds.ymin);
+  metricScale = Math.min(sx, sy);
+  // Place content at the centre of the large canvas.
+  const cx = canvasW / 2;
+  const cy = canvasH / 2;
+  const tx = cx - (bounds.xmax + bounds.xmin) / 2 * metricScale;
+  const ty = cy + (bounds.ymax + bounds.ymin) / 2 * metricScale;
+  projection = d3.geoIdentity().reflectY(true).scale(metricScale).translate([tx, ty]);
+  path = d3.geoPath(projection);
+  // Defer scroll to after the first paint so layout dimensions are final.
+  if (wrapper) {
+    requestAnimationFrame(function() {
+      const w = wrapper.clientWidth  || viewW;
+      const h = wrapper.clientHeight || viewH;
+      wrapper.scrollLeft = cx - w / 2;
+      wrapper.scrollTop  = cy - h / 2;
+    });
+  }
+}
+
+function regionCsv() {
+  const lines = ["region,dx_m,dy_m"];
+  for (const region of regions) {
+    const o = regionOffsets.get(region);
+    lines.push([region, Math.round(o.dx_m), Math.round(o.dy_m)].map(csvCell).join(","));
+  }
+  return lines.join("\n");
+}
+
+function labelCsv() {
+  const lines = ["label_id,region,dx_m,dy_m"];
+  for (const label of labelRows) {
+    const o = labelOffsets.get(String(label.label_id));
+    lines.push([label.label_id, label.region, Math.round(o.dx_m), Math.round(o.dy_m)].map(csvCell).join(","));
+  }
+  return lines.join("\n");
+}
+
+function csvCell(value) {
+  const text = String(value);
+  if (/[",\r\n]/.test(text)) {
+    return `"${text.replaceAll('"', '""')}"`;
+  }
+  return text;
+}
+
+function cleanOffset(row) {
+  const dx = Number(row.dx_m);
+  const dy = Number(row.dy_m);
+  return {
+    dx_m: Number.isFinite(dx) ? dx : 0,
+    dy_m: Number.isFinite(dy) ? dy : 0
+  };
+}
+
+function updateCsv() {
+  const regionText = regionCsv();
+  const labelText = labelCsv();
+  document.querySelector("#region-csv").value = regionText;
+  document.querySelector("#label-csv").value = labelText;
+  schedulePostState(regionText, labelText);
+}
+
+let postStateTimer = null;
+function schedulePostState(regionText = regionCsv(), labelText = labelCsv()) {
+  if (!window.parent || window.parent === window) return;
+  window.clearTimeout(postStateTimer);
+  postStateTimer = window.setTimeout(() => {
+    window.parent.postMessage({
+      type: "dragmapr-offsets",
+      regionCsv: regionText,
+      labelCsv: labelText
+    }, messageTargetOrigin());
+  }, 150);
+}
+
+let animationStateTimer = null;
+let animationStateSeq = 0;
+function postAnimationState(active, mode, parent, durationMs) {
+  if (!window.parent || window.parent === window) return;
+  window.parent.postMessage({
+    type: "dragmapr-animation-state",
+    active: !!active,
+    mode: mode || null,
+    parent: parent == null ? null : String(parent),
+    durationMs: Number(durationMs) || 0,
+    at: Date.now()
+  }, messageTargetOrigin());
+}
+
+function beginBranchAnimationState(mode, parent, durationMs) {
+  const seq = ++animationStateSeq;
+  const wait = Math.max(0, Number(durationMs) || 0);
+  window.clearTimeout(animationStateTimer);
+  postAnimationState(true, mode, parent, wait);
+  animationStateTimer = window.setTimeout(function() {
+    if (seq !== animationStateSeq) return;
+    postAnimationState(false, mode, parent, 0);
+  }, wait + 80);
+}
+
+function syncLabelControls() {
+  const hidden = !options.labels;
+  document.querySelector("#copy-labels").hidden = hidden;
+  document.querySelector("#download-labels").hidden = hidden;
+  document.querySelector("#label-heading").hidden = hidden;
+  document.querySelector("#label-csv").hidden = hidden;
+}
+
+  function selectedValues(value, allValues) {
+    if (value == null) return allValues.slice();
+    const allowed = new Set(allValues.map(String));
+    const values = Array.isArray(value) ? value : [value];
+    return values.map(String).filter(item => allowed.has(item));
+  }
+
+function visibleLegendRegions() {
+  if (dualDom && options.legendReflectsBloom !== true) {
+    // Parent-only legend while bloom is armed: children are shades of the
+    // parent hue, so one swatch per parent carries them. The list is
+    // expansion-independent, so the legend never changes mid-animation.
+    const parents = Array.from(shellParents).sort(naturalCompare);
+    return selectedValues(options.legendValues, parents);
+  }
+  if (dualDom) {
+    const visible = mountedRegions.filter(regionVisibleNow);
+    return selectedValues(options.legendValues, visible);
+  }
+  return selectedValues(options.legendValues, regions);
+}
+
+// ---- Branch-aware labels (dual-DOM Phase 2) ---------------------------------
+// When the host ships labels for BOTH levels (rows tagged with label_level
+// and label_parent), all of them stay mounted and visibility/animation is an
+// output of branch state - same model as the polygons.
+function labelLevelOf(d) {
+  return String(d.label_level || "");
+}
+function labelParentOf(d) {
+  return String(d.label_parent != null ? d.label_parent : d.region);
+}
+function hasDualLabels() {
+  return dualDom && labelRows.length > 0 &&
+    labelRows.some(d => d.label_level != null);
+}
+function labelStateVisible(d) {
+  if (!hasDualLabels()) return true;
+  const lvl = labelLevelOf(d);
+  if (lvl === "parent") return !branchExpandedLike(labelParentOf(d));
+  if (lvl === "child") return branchExpandedLike(labelParentOf(d));
+  return true;
+}
+function labelSelectionSet() {
+  const ids = labelRows.map(label => String(label.label_id));
+  return new Set(selectedValues(options.labelValues, ids));
+}
+
+function visibleLabelRows() {
+  const selected = labelSelectionSet();
+  let rows = labelRows.filter(label => selected.has(String(label.label_id)));
+  if (hasDualLabels()) {
+    rows = rows.filter(labelStateVisible);
+  } else if (branchTransition && grouped) {
+    // Legacy armed path: hide labels whose region is not currently
+    // rendered (child labels right after a collapse, before the host
+    // pushes the refreshed label table).
+    rows = rows.filter(label => grouped.has(String(label.region)));
+  }
+  return rows;
+}
+
+// Rows mounted in the DOM: with dual labels everything mounts and
+// visibility is animated; otherwise only the visible rows are joined.
+function mountedLabelRows() {
+  if (!options.labels) return [];
+  return hasDualLabels() ? labelRows : visibleLabelRows();
+}
+
+function labelVisibleNow(d, selected) {
+  const sel = selected || labelSelectionSet();
+  return options.labels && labelStateVisible(d) &&
+    sel.has(String(d.label_id));
+}
+
+// Hard-set label and connector visibility from state (skips nodes that a
+// branch animation currently owns).
+function syncLabelVisibility() {
+  if (!hasDualLabels()) return;
+  const selected = labelSelectionSet();
+  if (labelLayer) {
+    labelLayer.selectAll("g.label").each(function(d) {
+      if (nodeLayoutLocked(this)) return;
+      const vis = labelVisibleNow(d, selected);
+      d3.select(this)
+        .attr("opacity", vis ? 1 : 0)
+        .attr("pointer-events", vis ? "all" : "none");
+    });
+  }
+  svg.selectAll("path.connector").each(function(d) {
+    if (nodeLayoutLocked(this)) return;
+    d3.select(this).attr("opacity", labelVisibleNow(d, selected) && truthy(d.connector) ? 1 : 0);
+  });
+}
+
+function syncLegend() {
+  const legend = document.querySelector("#drag-legend");
+  const position = String(options.legendPosition || "bottom").toLowerCase();
+  const maxKeys = Number(options.maxLegendKeys);
+  const legendRegions = visibleLegendRegions();
+  const shouldShow = options.showLegend === true &&
+    position !== "none" &&
+    legendRegions.length > 0 &&
+    (Number.isFinite(maxKeys) ? legendRegions.length <= maxKeys : true);
+  legend.hidden = !shouldShow;
+  if (!shouldShow) {
+    legend.replaceChildren();
+    return;
+  }
+  legend.className = `drag-legend ${["top", "left", "right", "bottom"].includes(position) ? position : "bottom"}`;
+  const children = [];
+  const title = String(options.legendTitle || "").trim();
+  if (title) {
+    const titleEl = document.createElement("div");
+    titleEl.className = "legend-title";
+    titleEl.textContent = title;
+    children.push(titleEl);
+  }
+  children.push(...legendRegions.map(region => {
+    const item = document.createElement("div");
+    item.className = "legend-item";
+    const swatch = document.createElement("span");
+    swatch.className = "legend-swatch";
+    swatch.style.background = color(region);
+    const label = document.createElement("span");
+    label.className = "legend-label";
+    label.textContent = branchShortLabel(region);
+    item.append(swatch, label);
+    return item;
+  }));
+  legend.replaceChildren(...children);
+}
+
+function syncRegionColors() {
+  if (root) {
+    root.selectAll("g.region path")
+      .attr("fill", d => color(String(d.properties.drag_region)));
+  }
+  syncLegend();
+}
+
+function syncLabelColors() {
+  if (!labelLayer) return;
+  labelLayer.selectAll("g.label").each(function(d) {
+    d3.select(this).selectAll("text")
+      .attr("fill", labelColor(d));
+  });
+}
+
+function offsetTransform(region) {
+  const o = regionOffsets.get(region);
+  return `translate(${o.dx_m * metricScale},${-o.dy_m * metricScale})`;
+}
+
+function regionMoved(region) {
+  const o = regionOffsets.get(String(region)) || {dx_m: 0, dy_m: 0};
+  return Number.isFinite(o.dx_m) && Number.isFinite(o.dy_m) &&
+    (o.dx_m !== 0 || o.dy_m !== 0);
+}
+
+function syncOriginOutlines() {
+  if (!originLayer) return;
+  originLayer.style(
+    "display",
+    region => options.showOriginOutlines === true && regionMoved(region) ? null : "none"
+  );
+}
+
+function regionRepresentativePoint(region) {
+  const features = grouped.get(String(region)) || [];
+  if (features.length === 0) return [0, 0];
+  const centroid = path.centroid({type: "FeatureCollection", features: features});
+  return Number.isFinite(centroid[0]) && Number.isFinite(centroid[1])
+    ? centroid
+    : [0, 0];
+}
+
+function syncMovementConnectors() {
+  if (!movementConnectorLayer) return;
+  const color = options.movementConnectorColor || "#64748b";
+  const lineType = movementConnectorLineType();
+  const endpoint = movementConnectorEndpoint();
+  svg.select("#movement-connector-arrow-closed path").attr("fill", color);
+  svg.select("#movement-connector-arrow-open path").attr("stroke", color);
+  movementConnectorLayer.selectAll("line.movement-connector")
+    .each(function(region) {
+      const r = String(region);
+      const show = options.showMovementConnectors === true && regionMoved(r);
+      const sel = d3.select(this);
+      sel.attr("visibility", show ? null : "hidden");
+      if (!show) return;
+      const p = regionRepresentativePoint(r);
+      const o = regionOffsets.get(r);
+      sel.style("stroke", color)
+         .style("stroke-width", `${positiveNumber(options.movementConnectorLinewidth, 1.4)}px`)
+         .style("stroke-dasharray", lineType === "dashed" ? "9 6" : lineType === "dotted" ? "2 6" : null)
+         .style("opacity", boundedNumber(options.movementConnectorOpacity, 0.72, 0, 1))
+         .attr("marker-end", endpoint === "none" ? null : `url(#movement-connector-arrow-${endpoint})`)
+         .attr("x1", p[0])
+         .attr("y1", p[1])
+         .attr("x2", p[0] + o.dx_m * metricScale)
+         .attr("y2", p[1] - o.dy_m * metricScale);
+    });
+}
+
+function sweptRingPath(ring, dx, dy) {
+  if (!ring || ring.length < 2) return "";
+  var fwd = ring.map(function(p) { return projection(p); });
+  var bwd = ring.map(function(p) { return projection([p[0] + dx, p[1] + dy]); });
+  if (!fwd[0] || !bwd[0]) return "";
+  var d = "M" + fwd[0][0] + "," + fwd[0][1];
+  for (var i = 1; i < fwd.length; i++) {
+    if (fwd[i]) d += "L" + fwd[i][0] + "," + fwd[i][1];
+  }
+  for (var j = bwd.length - 1; j >= 0; j--) {
+    if (bwd[j]) d += "L" + bwd[j][0] + "," + bwd[j][1];
+  }
+  return d + "Z";
+}
+
+function regionSweptPath(region, dx, dy) {
+  const features = grouped.get(String(region)) || [];
+  if (features.length === 0) return null;
+  var parts = [];
+  features.forEach(function(f) {
+    const geom = f.geometry;
+    if (!geom) return;
+    const rings = geom.type === "Polygon"
+      ? geom.coordinates
+      : geom.type === "MultiPolygon"
+        ? [].concat.apply([], geom.coordinates)
+        : [];
+    rings.forEach(function(ring) {
+      const p = sweptRingPath(ring, dx, dy);
+      if (p) parts.push(p);
+    });
+  });
+  return parts.length ? parts.join(" ") : null;
+}
+
+function syncMovementBand() {
+  if (!movementBandLayer) return;
+  const color   = options.movementConnectorColor || "#64748b";
+  const opacity = boundedNumber(options.movementConnectorOpacity, 0.72, 0, 1);
+  const lw      = positiveNumber(options.movementConnectorLinewidth, 1.4);
+
+  movementBandLayer.selectAll("path.movement-band")
+    .each(function(r) {
+      const region = String(r);
+      const show   = options.showMovementBand === true && regionMoved(region);
+      const sel    = d3.select(this);
+      if (!show) { sel.attr("visibility", "hidden"); return; }
+      const o  = regionOffsets.get(region);
+      const dx = (o ? +o.dx_m : 0) * metricScale;
+      const dy = (o ? +o.dy_m : 0) * metricScale;
+      const d  = regionSweptPath(region, dx, -dy);
+      if (!d) { sel.attr("visibility", "hidden"); return; }
+      sel.attr("visibility", null)
+         .attr("d", d)
+         .style("fill", color)
+         .style("fill-opacity", opacity * 0.18)
+         .style("stroke", color)
+         .style("stroke-opacity", opacity * 0.25)
+         .style("stroke-width", Math.max(0.4, lw * 0.35) + "px");
+    });
+}
+
+function resetPan() {
+  panTranslate = {x: 0, y: 0};
+  if (mapGroup) mapGroup.attr("transform", null);
+}
+
+function updateTrail() {
+  if (!trailLayer) return;
+  trailLayer.selectAll("g.trail-outline").remove();
+  if (options.showDragTrail !== true || trailSnapshots.length === 0) return;
+  const n = trailSnapshots.length;
+  trailSnapshots.forEach(function(snap, i) {
+    trailLayer.append("g")
+      .attr("class", "trail-outline")
+      .attr("transform", "translate(" + (snap.dx_m * metricScale) + "," + (-snap.dy_m * metricScale) + ")")
+      .style("opacity", 0.10 + 0.28 * i / Math.max(1, n - 1))
+      .selectAll("path")
+      .data(grouped.get(snap.region) || [])
+      .join("path")
+      .attr("d", path);
+  });
+}
+
+function setActiveRegion(region, mode = "Region") {
+  window.clearTimeout(badgeTimer);
+  const value = String(region);
+  if (!value || value === "undefined" || value === "null") {
+    clearActiveRegion();
+    return;
+  }
+  svg.selectAll("g.region").classed("is-active", d => String(d) === value);
+  const badge = document.querySelector("#identity-badge");
+  badge.innerHTML = `<span>${mode}</span>${escapeHtml(value)}`;
+  badge.hidden = false;
+  badge.classList.add("is-visible");
+}
+
+function clearActiveRegion(delay = 0) {
+  window.clearTimeout(badgeTimer);
+  const clear = () => {
+    if (activeDragRegion !== null) return;
+    svg.selectAll("g.region").classed("is-active", false);
+    const badge = document.querySelector("#identity-badge");
+    badge.classList.remove("is-visible");
+    badge.hidden = true;
+    badge.replaceChildren();
+  };
+  if (delay > 0) {
+    badgeTimer = window.setTimeout(clear, delay);
+  } else {
+    clear();
+  }
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+// ---- Branch-bloom transition -----------------------------------------------
+// Children bloom from their parent's local pose; each expanded group gets a
+// dotted local-return boundary that moves with the group and compresses the
+// branch when clicked. All keys are the generic drag_region values, so this
+// is independent of source-file column names.
+
+function branchShortLabel(value) {
+  let text = String(value);
+  const eq = text.lastIndexOf("=");
+  if (eq >= 0) text = text.slice(eq + 1);
+  return text.length > 28 ? text.slice(0, 25) + "..." : text;
+}
+
+function regionBoundsM(region) {
+  const feats = mountGroupFeatures(region);
+  let xmin = Infinity, ymin = Infinity, xmax = -Infinity, ymax = -Infinity;
+  for (const f of feats) {
+    walkCoords(f.geometry.coordinates, ([x, y]) => {
+      if (x < xmin) xmin = x;
+      if (x > xmax) xmax = x;
+      if (y < ymin) ymin = y;
+      if (y > ymax) ymax = y;
+    });
+  }
+  if (!Number.isFinite(xmin)) return null;
+  return {xmin, ymin, xmax, ymax};
+}
+
+// Boundary groups: derived live from the expanded parents when bloom data is
+// embedded, otherwise taken from a static `groups` payload (standalone API).
+function branchGroupMap() {
+  if (!branchTransition) return {};
+  if (dualDom) {
+    // Dual-DOM: boundary geometry exists for every parent; visibility is
+    // an output of branch state.
+    const flat = {};
+    for (const [pk, kids] of parentChildIndex) flat[pk] = Array.from(kids);
+    return flat;
+  }
+  if (expandedParents.size > 0) {
+    const out = {};
+    for (const f of geojson.features) {
+      if (featureIsShell(f)) continue;
+      const pk = featureParentKey(f);
+      if (!expandedParents.has(pk)) continue;
+      const ck = featureActiveKey(f);
+      if (!out[pk]) out[pk] = new Set();
+      out[pk].add(ck);
+    }
+    const flat = {};
+    Object.keys(out).forEach(function(id) { flat[id] = Array.from(out[id]); });
+    return flat;
+  }
+  return branchTransition.groups || {};
+}
+
+function buildBranchBoundaryData() {
+  if (!branchTransition) return [];
+  if (!dualDom && !bloomBoundaryOn) return [];
+  const groupsMap = branchGroupMap();
+  const padM = 0.025 * Math.hypot(bounds.xmax - bounds.xmin, bounds.ymax - bounds.ymin);
+  return Object.keys(groupsMap).map(function(id) {
+    let rs = groupsMap[id];
+    if (!Array.isArray(rs)) rs = [rs];
+    const cache = {};
+    const members = [];
+    rs.map(String).forEach(function(r) {
+      const b = regionBoundsM(r);
+      if (b) {
+        cache[r] = b;
+        members.push(r);
+      }
+    });
+    return {id: id, regions: members, cache: cache, padM: padM};
+  }).filter(g => g.regions.length > 0);
+}
+
+function syncBranchBoundaries() {
+  if (!branchBoundaryLayer || !branchBoundaryData) return;
+  branchBoundaryLayer.selectAll("g.branch-return").each(function(g) {
+    let xmin = Infinity, ymin = Infinity, xmax = -Infinity, ymax = -Infinity;
+    for (const r of g.regions) {
+      const b = g.cache[r];
+      const o = regionOffsets.get(r) || {dx_m: 0, dy_m: 0};
+      xmin = Math.min(xmin, b.xmin + o.dx_m);
+      xmax = Math.max(xmax, b.xmax + o.dx_m);
+      ymin = Math.min(ymin, b.ymin + o.dy_m);
+      ymax = Math.max(ymax, b.ymax + o.dy_m);
+    }
+    const p0 = projection([xmin - g.padM, ymax + g.padM]);
+    const p1 = projection([xmax + g.padM, ymin - g.padM]);
+    const sel = d3.select(this);
+    sel.selectAll("rect.frame, rect.frame-hit")
+      .attr("x", p0[0])
+      .attr("y", p0[1])
+      .attr("width", Math.max(1, p1[0] - p0[0]))
+      .attr("height", Math.max(1, p1[1] - p0[1]));
+    sel.select("text")
+      .attr("x", p0[0] + 12)
+      .attr("y", p0[1] - 2);
+  });
+}
+
+function meanBranchOffset(group) {
+  let sx = 0, sy = 0, n = 0;
+  for (const r of group.regions || []) {
+    const o = regionOffsets.get(String(r));
+    if (!o) continue;
+    sx += Number(o.dx_m) || 0;
+    sy += Number(o.dy_m) || 0;
+    n += 1;
+  }
+  return n > 0 ? {dx_m: sx / n, dy_m: sy / n} : {dx_m: 0, dy_m: 0};
+}
+
+function collapseBranch(groupId) {
+  if (window.parent !== window) {
+    // Embedded (Spatial Studio): snapshot the child rows BEFORE the
+    // optimistic fold flips the active view (the server needs them to
+    // place the collapsed parent at the children's mean position), start
+    // the animation immediately, then notify the host. Its echo reconciles
+    // under the version guard.
+    const rows = regionOffsetRows();
+    if (dualDom && branchExpandedLike(groupId)) {
+      unbloomBranch(String(groupId));
+    }
+    window.parent.postMessage(
+      {type: "dragmapr-collapse-branch", parent: String(groupId),
+       regionOffsets: rows},
+      messageTargetOrigin()
+    );
+    return;
+  }
+  // Standalone dual-DOM helper: fold the dragged children back into the
+  // parent at the branch's current location, instead of resetting to origin.
+  const group = (branchBoundaryData || []).find(g => g.id === groupId);
+  if (!group) return;
+  if (dualDom && branchExpandedLike(groupId)) {
+    regionOffsets.set(String(groupId), meanBranchOffset(group));
+    unbloomBranch(String(groupId));
+    schedulePostState();
+    return;
+  }
+
+  // Legacy standalone grouped mode: compress back to starting child offsets.
+  const init = new Map((initialRegionOffsets || []).map(r => [String(r.region), cleanOffset(r)]));
+  for (const r of group.regions) {
+    regionOffsets.set(r, init.get(r) || {dx_m: 0, dy_m: 0});
+  }
+  updateLayout();
+  schedulePostState();
+}
+
+// Mean of feature bounding-box centres, in map units.
+function meterCentroid(features) {
+  let sx = 0, sy = 0, n = 0;
+  for (const f of features) {
+    let xmin = Infinity, ymin = Infinity, xmax = -Infinity, ymax = -Infinity;
+    walkCoords(f.geometry.coordinates, ([x, y]) => {
+      if (x < xmin) xmin = x;
+      if (x > xmax) xmax = x;
+      if (y < ymin) ymin = y;
+      if (y > ymax) ymax = y;
+    });
+    if (Number.isFinite(xmin)) {
+      sx += (xmin + xmax) / 2;
+      sy += (ymin + ymax) / 2;
+      n += 1;
+    }
+  }
+  return n > 0 ? [sx / n, sy / n] : null;
+}
+
+// ---- Dual-DOM branch animations ----------------------------------------
+// Visuals are outputs of branch state. Animations claim a version first;
+// superseded callbacks die quietly without committing state.
+
+// Optimistic expand: hand the parent's current offset to its children
+// locally, exactly as the server will. The later echo carries identical
+// authoritative values, so the running animation's targets stay valid.
+function optimisticInheritOffsets(p) {
+  const po = regionOffsets.get(String(p)) || {dx_m: 0, dy_m: 0};
+  const kids = parentChildIndex.get(String(p)) || new Set();
+  for (const k of kids) {
+    regionOffsets.set(String(k), {dx_m: po.dx_m, dy_m: po.dy_m});
+  }
+}
+
+// Geometry-only parent-to-child deltas for one branch, in map units.
+function branchDeltaMap(p) {
+  const feats = geojson.features.filter(
+    f => featureParentKey(f) === String(p) && !featureIsShell(f)
+  );
+  const pc = meterCentroid(feats);
+  if (!pc) return new Map();
+  const map = new Map();
+  const byChild = d3.group(feats, featureChildKey);
+  for (const [k, fs] of byChild) {
+    const cc = meterCentroid(fs);
+    if (cc) {
+      map.set(String(k), {
+        ax: pc[0] - cc[0], ay: pc[1] - cc[1],
+        cx: cc[0], cy: cc[1]
+      });
+    }
+  }
+  return map;
+}
+
+// Resume-from-current: read the live translate so a reversed animation
+// continues from wherever the node is, never jumping to a canonical start.
+function currentTranslate(node, fallbackX, fallbackY) {
+  const tr = (node && node.getAttribute("transform")) || "";
+  const m = /translate\(\s*(-?[0-9.eE+]+)[ ,]+(-?[0-9.eE+]+)/.exec(tr);
+  if (m) {
+    const x = Number(m[1]);
+    const y = Number(m[2]);
+    if (Number.isFinite(x) && Number.isFinite(y)) return [x, y];
+  }
+  return [fallbackX, fallbackY];
+}
+
+function currentOpacity(node, fallback) {
+  const v = node ? Number(node.getAttribute("opacity")) : NaN;
+  return Number.isFinite(v) ? v : fallback;
+}
+
+function clamp01(v) {
+  return Math.max(0, Math.min(1, Number(v) || 0));
+}
+
+function phase(t, start, end) {
+  if (end <= start) return t >= end ? 1 : 0;
+  return clamp01((t - start) / (end - start));
+}
+
+function mix(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function translateOnly(x, y) {
+  return `translate(${x},${y})`;
+}
+
+// Instantly set every attribute of a branch from its logical state.
+function applyBranchVisual(p) {
+  const n = branchNodes(p);
+  const exp = branchExpandedLike(p);
+  if (n.shell) n.shell
+    .attr("opacity", exp ? branchParentGhostOpacity() : 1)
+    .attr("pointer-events", exp ? "none" : "all")
+    .attr("transform", offsetTransform(String(p)));
+  if (n.children) n.children.each(function(d) {
+    d3.select(this)
+      .attr("opacity", exp ? 1 : 0)
+      .attr("pointer-events", exp ? "all" : "none")
+      .attr("transform", offsetTransform(String(d)));
+  });
+  if (n.boundary) n.boundary
+    .attr("opacity", branchFrameVisible(p) ? 1 : 0);
+  syncBranchBoundaries();
+  syncBranchFrameInteractivity();
+  syncLabelVisibility();
+}
+
+function branchAnimationDuration() {
+  return (branchTransition && Number(branchTransition.durationMs) > 0) ? Number(branchTransition.durationMs) : 400;
+}
+
+function branchEasing(t) {
+  const easing = branchTransition && branchTransition.easing
+    ? String(branchTransition.easing).toLowerCase()
+    : "cubic-out";
+  if (easing === "linear") return t;
+  if (easing === "cubic-in-out") return d3.easeCubicInOut(t);
+  return d3.easeCubicOut(t);
+}
+
+function normalizeAnimationName(value) {
+  return String(value == null ? "" : value)
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+}
+
+function branchAnimationEffect() {
+  if (!branchTransition) return "branch_bloom";
+  const candidates = [
+    branchTransition.animation,
+    branchTransition.animationMode,
+    branchTransition.animation_mode,
+    branchTransition.effect,
+    branchTransition.animationEffect,
+    branchTransition.style
+  ];
+  for (const candidate of candidates) {
+    const value = normalizeAnimationName(candidate);
+    if (value === "leaf_flip" || value === "leafflip" || value === "leaf") {
+      return "leaf_flip";
+    }
+  }
+  return "branch_bloom";
+}
+
+function branchParentGhostOpacity() {
+  if (!branchTransition) return 0.28;
+  if (branchTransition.showParentGhost === false) return 0;
+  const v = Number(branchTransition.parentGhostOpacity);
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.28;
+}
+
+function branchLeafFlipStrength() {
+  if (!branchTransition) return 0.16;
+  const v = Number(branchTransition.leafFlipStrength);
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.16;
+}
+
+function branchLeafChildScale() {
+  if (!branchTransition) return 0.90;
+  const v = Number(branchTransition.leafChildScale || branchTransition.leaf_child_scale);
+  return Number.isFinite(v) ? Math.max(0.60, Math.min(1, v)) : 0.90;
+}
+
+function branchLeafDurationFactor(expanding) {
+  if (!branchTransition) return expanding ? 0.82 : 0.58;
+  const key = expanding ?
+    (branchTransition.leafExpandDurationFactor || branchTransition.leaf_expand_duration_factor) :
+    (branchTransition.leafCollapseDurationFactor || branchTransition.leaf_collapse_duration_factor);
+  const v = Number(key);
+  if (Number.isFinite(v) && v > 0) return Math.max(0.45, Math.min(1.25, v));
+  return expanding ? 0.82 : 0.58;
+}
+
+function leafFlipScale() {
+  const strength = branchLeafFlipStrength();
+  return strength <= 0 ? 0 : strength / 0.16;
+}
+
+function childMotionTransform(item, x, y, move, expanding) {
+  if (branchAnimationEffect() !== "leaf_flip") {
+    return translateOnly(x, y);
+  }
+  const factor = leafFlipScale();
+  if (factor <= 0) return translateOnly(x, y);
+
+  // D3 reference-inspired leaf fold: same single branch clock, no extra
+  // fly-in path, no stale transform fallback. The old demo used skew, lean,
+  // and a small pinch on rectangles. For arbitrary sf polygons, we apply the
+  // same visual idea as an SVG group transform around the child bbox center.
+  const wave = Math.sin(Math.PI * clamp01(move));
+  const dir = item.flipDir || 1;
+  const skew = dir * 16 * factor * wave * (expanding ? 1 : -1);
+  const lean = dir * 7 * factor * wave;
+  const lift = -Math.abs(3 * factor * wave);
+  const sx = Math.max(0.58, 1 - 0.20 * factor * wave);
+
+  return `translate(${x + lean},${y + lift}) translate(${item.cx},${item.cy}) scale(${sx},1) skewX(${skew}) translate(${-item.cx},${-item.cy})`;
+}
+
+function childLabelMotionTransform(item, x, y, move, expanding) {
+  if (branchAnimationEffect() !== "leaf_flip") {
+    return translateOnly(x, y);
+  }
+  const factor = leafFlipScale();
+  if (factor <= 0) return translateOnly(x, y);
+  const wave = Math.sin(Math.PI * clamp01(move));
+  const dir = item.flipDir || 1;
+  const lean = dir * 7 * factor * wave;
+  const lift = -Math.abs(3 * factor * wave);
+  const angle = dir * 8 * factor * wave * (expanding ? 1 : -1);
+  return `translate(${x + lean},${y + lift}) rotate(${angle})`;
+}
+
+function branchStaggerMs(effect) {
+  const configured = branchTransition ? Number(branchTransition.staggerMs) : NaN;
+  if (Number.isFinite(configured) && configured > 0) return configured;
+  return effect === "leaf_flip" ? 55 : 0;
+}
+
+function leafProxyLocalFallbackPath(item) {
+  const b = item.bbox || {x: 0, y: 0, width: 1, height: 1};
+  return `M${b.x},${b.y} L${b.x + b.width},${b.y} L${b.x + b.width},${b.y + b.height} L${b.x},${b.y + b.height} Z`;
+}
+
+function leafProxyTransform(item, x, y, move, expanding) {
+  const factor = leafFlipScale();
+  const wave = Math.sin(Math.PI * clamp01(move));
+  const dir = (item.flipDir || 1) * (expanding ? 1 : -1);
+  const baseScale = branchLeafChildScale();
+  const foldScale = Math.max(0.58, baseScale - 0.18 * factor * wave);
+  const skew = dir * 16 * factor * wave;
+  const lean = dir * 7 * factor * wave;
+  const lift = -Math.abs(3 * factor * wave);
+  const cx = item.cx || 0;
+  const cy = item.cy || 0;
+
+  // The proxy keeps the real child polygon path. Only the proxy group moves
+  // and folds, so leaf mode looks like the spatial shape itself is flipping,
+  // without reading stale hidden path bounds or flying in from a fallback point.
+  return `translate(${x + lean},${y + lift}) translate(${cx},${cy}) scale(${foldScale},1) skewX(${skew}) translate(${-cx},${-cy})`;
+}
+
+function createLeafProxyItems(parentKey, childItems, expanding) {
+  if (!leafProxyLayer || childItems.length === 0) return null;
+  const proxyItems = childItems.map(item => Object.assign({}, item, {
+    parent: String(parentKey),
+    pathD: item.pathD || leafProxyLocalFallbackPath(item)
+  }));
+
+  const proxies = leafProxyLayer.selectAll("path.leaf-proxy")
+    .data(proxyItems, d => d.key)
+    .join(
+      enter => enter.append("path").attr("class", "leaf-proxy"),
+      update => update,
+      exit => exit.remove()
+    )
+    .attr("fill", d => d.fill || "#94a3b8")
+    .attr("d", d => d.pathD || leafProxyLocalFallbackPath(d))
+    .attr("opacity", d => d.fromOpacity)
+    .style("opacity", d => d.fromOpacity)
+    .attr("transform", d => leafProxyTransform(d, d.fromX, d.fromY, 0, expanding));
+
+  return {items: proxyItems, selection: proxies};
+}
+
+function labelTranslate(node, label, fallback) {
+  const current = currentTranslate(node, fallback[0], fallback[1]);
+  return Number.isFinite(current[0]) && Number.isFinite(current[1])
+    ? current
+    : fallback;
+}
+
+function collectChildLabelItems(p, childItemMap, expanding, wasMoving, selected) {
+  const items = [];
+  if (!labelLayer || !hasDualLabels()) return items;
+  const childLabels = branchLabelSel(p, "child");
+  if (!childLabels) return items;
+  childLabels.each(function(d) {
+    const childKey = String(d.region);
+    const child = childItemMap.get(childKey);
+    if (!child) return;
+    const finalPos = labelPosition(d);
+    const parentPos = [
+      finalPos[0] + (child.parentX - child.finalX),
+      finalPos[1] + (child.parentY - child.finalY)
+    ];
+    const canonicalFrom = expanding ? parentPos : finalPos;
+    const canonicalTo = expanding ? finalPos : parentPos;
+    const from = wasMoving ? labelTranslate(this, d, canonicalFrom) : canonicalFrom;
+    const isSelected = selected.has(String(d.label_id));
+    items.push({
+      node: this,
+      datum: d,
+      fromX: from[0],
+      fromY: from[1],
+      toX: canonicalTo[0],
+      toY: canonicalTo[1],
+      fromOpacity: currentOpacity(this, expanding ? 0 : (isSelected ? 1 : 0)),
+      toOpacity: expanding && isSelected ? 1 : 0,
+      selected: isSelected,
+      flipDir: child.flipDir || 1,
+      delayMs: child.delayMs || 0
+    });
+    d3.select(this)
+      .interrupt()
+      .attr("pointer-events", "none");
+  });
+  return items;
+}
+
+function runBranchAnimation(p, direction) {
+  const expanding = direction === "expand";
+  const prevState = branchState.get(String(p));
+  const wasMoving = prevState === "expanding" || prevState === "collapsing";
+  const v = claimBranch(p, expanding ? "expanding" : "collapsing");
+  rebuildGrouping(true);
+  const deltas = branchDeltaMap(p);
+  const n = branchNodes(p);
+  const effect = branchAnimationEffect();
+  const useLeafProxy = effect === "leaf_flip";
+  const dur = useLeafProxy
+    ? Math.max(180, branchAnimationDuration() * branchLeafDurationFactor(expanding))
+    : branchAnimationDuration();
+  const staggerMs = branchStaggerMs(effect);
+  svg.attr("data-branch-animation", effect);
+  beginBranchAnimationState(expanding ? "bloom" : "unbloom", p, dur);
+  const selected = labelSelectionSet();
+  const childItems = [];
+  const childItemMap = new Map();
+
+  if (n.children) n.children.each(function(d) {
+    const key = String(d);
+    const a = deltas.get(key) || {ax: 0, ay: 0};
+    const o = regionOffsets.get(key) || {dx_m: 0, dy_m: 0};
+    const finalX = o.dx_m * metricScale;
+    const finalY = -o.dy_m * metricScale;
+    const parentX = finalX + a.ax * metricScale;
+    const parentY = finalY - a.ay * metricScale;
+    // Leaf mode deliberately uses canonical from/to positions. That avoids
+    // the old bottom-right/stale-bounds artifact from reading a hidden path's
+    // current transform. Clean branch bloom still resumes from current motion.
+    const current = (!useLeafProxy && wasMoving)
+      ? currentTranslate(this, expanding ? parentX : finalX, expanding ? parentY : finalY)
+      : [expanding ? parentX : finalX, expanding ? parentY : finalY];
+    let bbox = {x: 0, y: 0, width: 1, height: 1};
+    try { bbox = this.getBBox(); } catch (e) {}
+    bbox.width = Math.max(1, bbox.width || 1);
+    bbox.height = Math.max(1, bbox.height || 1);
+    const firstPath = this.querySelector("path");
+    const pathD = firstPath ? firstPath.getAttribute("d") : null;
+    const item = {
+      node: this,
+      key,
+      pathD,
+      fromX: current[0],
+      fromY: current[1],
+      toX: expanding ? finalX : parentX,
+      toY: expanding ? finalY : parentY,
+      finalX,
+      finalY,
+      parentX,
+      parentY,
+      bbox,
+      cx: bbox.x + bbox.width / 2,
+      cy: bbox.y + bbox.height / 2,
+      flipDir: (childItems.length % 2 === 0 ? 1 : -1),
+      delayMs: useLeafProxy ? childItems.length * staggerMs : 0,
+      fill: firstPath ? (firstPath.getAttribute("fill") || firstPath.style.fill) : "#94a3b8",
+      fromOpacity: currentOpacity(this, expanding ? 0 : 1),
+      toOpacity: expanding ? 1 : 0
+    };
+    childItems.push(item);
+    childItemMap.set(key, item);
+    d3.select(this)
+      .interrupt()
+      .attr("pointer-events", expanding ? "all" : "none");
+  });
+
+  const maxDelay = childItems.reduce((m, item) => Math.max(m, item.delayMs || 0), 0);
+  const totalDuration = dur + maxDelay;
+  bloomAnimUntil = Date.now() + totalDuration + 180;
+
+  if (n.shell) n.shell.interrupt().attr("pointer-events", expanding ? "none" : "all");
+  if (n.boundary) n.boundary.interrupt().attr("pointer-events", "none");
+
+  const parentLabels = branchLabelSel(p, "parent");
+  const childLabels = collectChildLabelItems(p, childItemMap, expanding, wasMoving && !useLeafProxy, selected);
+  const childConnectors = branchConnectorSel(p, "child");
+  const parentConnectors = branchConnectorSel(p, "parent");
+
+  if (parentLabels) parentLabels.interrupt().attr("pointer-events", "none");
+  if (childConnectors) childConnectors.interrupt();
+  if (parentConnectors) parentConnectors.interrupt();
+
+  let leafProxy = null;
+  if (useLeafProxy) {
+    leafProxy = createLeafProxyItems(p, childItems, expanding);
+    // During leaf flip, proxies are the animated shapes. Real polygons are
+    // hidden until the final snap, which keeps arbitrary shapefile geometry
+    // from distorting and prevents fallback fly-ins from hidden SVG paths.
+    for (const item of childItems) {
+      d3.select(item.node)
+        .attr("transform", translateOnly(item.toX, item.toY))
+        .attr("opacity", 0)
+        .attr("pointer-events", "none");
+    }
+  }
+
+  for (const item of childLabels) {
+    d3.select(item.node)
+      .attr("transform", translateOnly(item.fromX, item.fromY))
+      .attr("opacity", item.fromOpacity);
+  }
+
+  logBranch(expanding ? "expand" : "collapse", {
+    parent: String(p),
+    durationMs: dur,
+    totalDurationMs: totalDuration,
+    staggerMs,
+    animation: effect,
+    leafFlipStrength: branchLeafFlipStrength(),
+    leafProxy: useLeafProxy
+  });
+
+  const started = performance.now();
+  function frame(now) {
+    if (!isCurrentBranchVersion(p, v)) {
+      if (leafProxy && leafProxy.selection) leafProxy.selection.remove();
+      syncLabelVisibility();
+      return;
+    }
+
+    const elapsed = now - started;
+    const globalT = clamp01(elapsed / dur);
+    const overallT = clamp01(elapsed / totalDuration);
+
+    for (const item of childItems) {
+      const localRaw = clamp01((elapsed - (item.delayMs || 0)) / dur);
+      const move = branchEasing(phase(localRaw, 0, 0.72));
+      const opacityProgress = expanding
+        ? phase(localRaw, 0.18, 0.72)
+        : phase(localRaw, 0, 0.72);
+
+      if (!useLeafProxy) {
+        const x = mix(item.fromX, item.toX, move);
+        const y = mix(item.fromY, item.toY, move);
+        d3.select(item.node)
+          .attr("transform", childMotionTransform(item, x, y, move, expanding))
+          .attr("opacity", mix(item.fromOpacity, item.toOpacity, opacityProgress));
+      }
+    }
+
+    if (useLeafProxy && leafProxy && leafProxy.selection) {
+      leafProxy.selection
+        .attr("transform", d => {
+          const localRaw = clamp01((elapsed - (d.delayMs || 0)) / dur);
+          const move = branchEasing(phase(localRaw, 0, 0.72));
+          const x = mix(d.fromX, d.toX, move);
+          const y = mix(d.fromY, d.toY, move);
+          return leafProxyTransform(d, x, y, move, expanding);
+        })
+        .attr("opacity", d => {
+          const localRaw = clamp01((elapsed - (d.delayMs || 0)) / dur);
+          const opacityProgress = expanding
+            ? phase(localRaw, 0.18, 0.72)
+            : phase(localRaw, 0, 0.72);
+          return mix(d.fromOpacity, d.toOpacity, opacityProgress);
+        })
+        .style("opacity", d => {
+          const localRaw = clamp01((elapsed - (d.delayMs || 0)) / dur);
+          const opacityProgress = expanding
+            ? phase(localRaw, 0.18, 0.72)
+            : phase(localRaw, 0, 0.72);
+          return mix(d.fromOpacity, d.toOpacity, opacityProgress);
+        });
+    }
+
+    for (const item of childLabels) {
+      const localRaw = clamp01((elapsed - (item.delayMs || 0)) / dur);
+      const move = branchEasing(phase(localRaw, 0, 0.72));
+      const opacityProgress = expanding
+        ? phase(localRaw, 0.18, 0.72)
+        : phase(localRaw, 0, 0.72);
+      const lx = mix(item.fromX, item.toX, move);
+      const ly = mix(item.fromY, item.toY, move);
+      d3.select(item.node)
+        .attr("transform", childLabelMotionTransform(item, lx, ly, move, expanding))
+        .attr("opacity", mix(item.fromOpacity, item.toOpacity, opacityProgress));
+    }
+
+    if (n.shell) {
+      const ghost = branchParentGhostOpacity();
+      const parentReturn = useLeafProxy && !expanding
+        ? phase(overallT, 0.82, 0.98)
+        : phase(globalT, 0.55, 0.85);
+      n.shell.attr("opacity", expanding
+        ? mix(1, ghost, phase(globalT, 0, 0.2))
+        : mix(ghost, 1, parentReturn));
+    }
+    if (n.boundary) {
+      n.boundary.attr("opacity", expanding
+        ? (bloomBoundaryOn ? phase(overallT, 0.55, 0.82) : 0)
+        : 1 - phase(globalT, 0, 0.2));
+    }
+    if (childConnectors) {
+      childConnectors.attr("opacity", expanding
+        ? phase(overallT, 0.55, 0.82)
+        : 1 - phase(globalT, 0, 0.3));
+    }
+    if (parentLabels) {
+      const labelReturn = useLeafProxy && !expanding
+        ? phase(overallT, 0.82, 0.98)
+        : phase(globalT, 0.55, 0.85);
+      parentLabels.attr("opacity", expanding
+        ? 1 - phase(globalT, 0, 0.2)
+        : labelReturn);
+    }
+    if (parentConnectors) {
+      const connectorReturn = useLeafProxy && !expanding
+        ? phase(overallT, 0.82, 0.98)
+        : phase(globalT, 0.55, 0.85);
+      parentConnectors.attr("opacity", expanding
+        ? 1 - phase(globalT, 0, 0.2)
+        : connectorReturn);
+    }
+
+    if (elapsed < totalDuration) {
+      window.requestAnimationFrame(frame);
+      return;
+    }
+
+    if (!isCurrentBranchVersion(p, v)) {
+      if (leafProxy && leafProxy.selection) leafProxy.selection.remove();
+      syncLabelVisibility();
+      return;
+    }
+    if (leafProxy && leafProxy.selection) leafProxy.selection.remove();
+    branchState.set(String(p), expanding ? "expanded" : "collapsed");
+    syncExpandedFromBranches();
+    applyBranchVisual(p);
+    updateCsv();
+    postAnimationState(false, expanding ? "bloom" : "unbloom", p, 0);
+  }
+  window.requestAnimationFrame(frame);
+}
+
+function bloomBranch(p) {
+  runBranchAnimation(p, "expand");
+}
+
+function unbloomBranch(p) {
+  runBranchAnimation(p, "collapse");
+}
+
+function applyBranchMessageOptions(message) {
+  if (!branchTransition || !message) return;
+  if (message.animation != null || message.animationMode != null || message.animation_mode != null) {
+    const raw = String(message.animation || message.animationMode || message.animation_mode || "")
+      .toLowerCase()
+      .replace(/[\s-]+/g, "_");
+    branchTransition.animation = (raw === "leaf" || raw === "leafflip" || raw === "leaf_flip")
+      ? "leaf_flip"
+      : "branch_bloom";
+  }
+  if (message.boundaryBehavior != null) {
+    branchTransition.boundaryBehavior = String(message.boundaryBehavior);
+  }
+  if (message.boundaryLabel != null) {
+    branchTransition.boundaryLabel = String(message.boundaryLabel);
+  }
+  if (message.boundaryDragThreshold != null) {
+    const threshold = Number(message.boundaryDragThreshold);
+    if (Number.isFinite(threshold) && threshold >= 0) {
+      branchTransition.boundaryDragThreshold = threshold;
+    }
+  }
+}
+
+// Apply a bloom state pushed by the host page: regroup features in place
+// (no iframe rebuild), take the host's authoritative offsets, re-render,
+// then animate the newly expanded parents. Collapsing parents play the same
+// branch motion in reverse, returning children to their parent-local pose.
+function applyBloom(message) {
+  applyBranchMessageOptions(message);
+  if (dualDom) {
+    // Dual-DOM path: no re-render at all. Offsets first (animations read
+    // them when computing targets), then per-branch state transitions.
+    if (message && message.boundary != null) {
+      bloomBoundaryOn = message.boundary !== false;
+    }
+    if (message && message.regionOffsets != null) {
+      for (const row of asArray(message.regionOffsets)) {
+        const region = String(row.region);
+        if (regionOffsets.has(region)) {
+          regionOffsets.set(region, cleanOffset(row));
+        }
+      }
+    }
+    const target = new Set(asArray(message && message.expanded).map(String));
+    for (const p of shellParents) {
+      const want = target.has(String(p));
+      const st = branchState.get(String(p));
+      if (st === "expanding" || st === "collapsing") {
+        // In flight (usually an optimistic start we triggered ourselves).
+        // If the server agrees with the direction, let the animation finish
+        // and commit through its own version-guarded end callback. Only a
+        // disagreement claims a new version and reverses.
+        const headingExpanded = (st === "expanding");
+        if (want !== headingExpanded) {
+          if (want) {
+            optimisticInheritOffsets(p);
+            bloomBranch(p);
+          } else {
+            unbloomBranch(p);
+          }
+        }
+      } else if (want && st !== "expanded") {
+        bloomBranch(p);
+      } else if (!want && st !== "collapsed") {
+        unbloomBranch(p);
+      } else {
+        applyBranchVisual(p);
+      }
+    }
+    syncBranchBoundaries();
+    syncBranchFrameInteractivity();
+    syncLabelVisibility();
+    schedulePostState();
+    return;
+  }
+  const target = new Set(asArray(message && message.expanded).map(String));
+  expandedParents = target;
+  if (message && message.boundary != null) {
+    bloomBoundaryOn = message.boundary !== false;
+  }
+  rebuildGrouping(true);
+  if (message && message.regionOffsets != null) {
+    for (const r of regions) regionOffsets.set(r, {dx_m: 0, dy_m: 0});
+    for (const row of asArray(message.regionOffsets)) {
+      const region = String(row.region);
+      if (regionOffsets.has(region)) {
+        regionOffsets.set(region, cleanOffset(row));
+      }
+    }
+  }
+  trailSnapshots = [];
+  preserveViewOnce = true;
+  render();
+  schedulePostState();
+}
+
+// Snapshot of non-zero offsets for the ACTIVE view, sent with click/collapse
+// messages so the host never acts on stale (polling-lagged) state. Mounted
+// but inactive groups (children of collapsed branches) are excluded.
+function regionOffsetRows() {
+  const rows = [];
+  for (const r of regions) {
+    const o = regionOffsets.get(String(r));
+    if (o && (o.dx_m !== 0 || o.dy_m !== 0)) {
+      rows.push({region: String(r), dx_m: o.dx_m, dy_m: o.dy_m});
+    }
+  }
+  return rows;
+}
+
+function render() {
+  // Bloom-driven re-renders keep the user's scroll position; a full render
+  // recentring the canvas mid-interaction reads as regions "disappearing".
+  const scrollWrapper = document.getElementById("map-scroll-area");
+  const savedScroll = (preserveViewOnce && scrollWrapper)
+    ? {left: scrollWrapper.scrollLeft, top: scrollWrapper.scrollTop}
+    : null;
+  preserveViewOnce = false;
+  panTranslate = {x: 0, y: 0};
+  fit();
+  if (savedScroll) {
+    window.requestAnimationFrame(function() {
+      window.requestAnimationFrame(function() {
+        scrollWrapper.scrollLeft = savedScroll.left;
+        scrollWrapper.scrollTop = savedScroll.top;
+      });
+    });
+  }
+  svg.selectAll("*").remove();
+  const defs = svg.append("defs");
+  defs.append("marker")
+    .attr("id", "connector-arrow")
+    .attr("viewBox", "0 0 10 10")
+    .attr("refX", 8)
+    .attr("refY", 5)
+    .attr("markerWidth", 6)
+    .attr("markerHeight", 6)
+    .attr("orient", "auto-start-reverse")
+    .append("path")
+    .attr("d", "M 0 0 L 10 5 L 0 10 z")
+    .attr("fill", options.connectorColor || "#334155");
+  const movementClosed = defs.append("marker")
+    .attr("id", "movement-connector-arrow-closed")
+    .attr("viewBox", "0 0 10 10")
+    .attr("refX", 9)
+    .attr("refY", 5)
+    .attr("markerWidth", 5)
+    .attr("markerHeight", 5)
+    .attr("orient", "auto");
+  movementClosed.append("path")
+    .attr("d", "M 0 0 L 10 5 L 0 10 z")
+    .attr("fill", "#64748b");
+  const movementOpen = defs.append("marker")
+    .attr("id", "movement-connector-arrow-open")
+    .attr("viewBox", "0 0 10 10")
+    .attr("refX", 9)
+    .attr("refY", 5)
+    .attr("markerWidth", 5)
+    .attr("markerHeight", 5)
+    .attr("orient", "auto");
+  movementOpen.append("path")
+    .attr("d", "M 1 1 L 9 5 L 1 9")
+    .attr("fill", "none")
+    .attr("stroke", "#64748b")
+    .attr("stroke-width", 1.8);
+  mapGroup = svg.append("g").attr("class", "map-group");
+  // Layer 1: origin outlines (Phase 1)
+  originLayer = mapGroup.append("g")
+    .selectAll("g.origin-outline")
+    .data(regions)
+    .join("g")
+    .attr("class", "origin-outline");
+  originLayer.selectAll("path")
+    .data(d => grouped.get(d) || [])
+    .join("path")
+    .attr("d", path);
+  syncOriginOutlines();
+  // Layer 2: movement connectors (Phase 2)
+  movementConnectorLayer = mapGroup.append("g");
+  movementConnectorLayer.selectAll("line.movement-connector")
+    .data(regions)
+    .join("line")
+    .attr("class", "movement-connector");
+  syncMovementConnectors();
+  movementBandLayer = mapGroup.append("g");
+  movementBandLayer.selectAll("path.movement-band").data(regions).join("path").attr("class", "movement-band");
+  syncMovementBand();
+  // Layer 3: drag preview trail (Phase 3)
+  trailLayer = mapGroup.append("g");
+  trailSnapshots = [];
+  updateTrail();
+  // Layer 4: moved regions
+  root = mapGroup.append("g");
+  const groups = root.selectAll("g.region")
+    .data(dualDom ? mountedRegions : regions)
+    .join("g")
+    .attr("class", "region")
+    .attr("transform", offsetTransform)
+    .attr("opacity", d => regionOpacityNow(d))
+    .attr("pointer-events", d => dualDom ? (regionVisibleNow(d) ? "all" : "none") : null);
+
+  const regionPaths = groups.selectAll("path")
+    .data(d => mountGroupFeatures(d))
+    .join("path")
+    .attr("fill", d => color(String(d.properties.drag_region)))
+    .attr("d", path);
+  regionPaths.append("title")
+    .text(d => String(d.properties.drag_region));
+
+  // Temporary proxy layer used only by the leaf-flip mode. The proxy uses
+  // each child feature's actual polygon path, then folds/moves that path with
+  // the D3 reference timing. Real child polygons stay mounted but hidden until
+  // the final snap.
+  leafProxyLayer = mapGroup.append("g")
+    .attr("class", "leaf-proxy-layer")
+    .attr("pointer-events", "none");
+
+  const dualLabelsNow = hasDualLabels();
+  const labelSelectedInit = dualLabelsNow ? labelSelectionSet() : null;
+  const labelVisibleInit = function(d) {
+    return options.labels && labelStateVisible(d) &&
+      labelSelectedInit.has(String(d.label_id));
+  };
+  const connectorLayer = mapGroup.append("g");
+  connectorLayer.selectAll("path.connector")
+    .data(options.labels
+      ? mountedLabelRows().filter(d => truthy(d.connector))
+      : [])
+    .join("path")
+    .attr("class", d => `connector ${connectorType(d)} ${connectorLineType()}`)
+    .style("stroke", options.connectorColor || "#334155")
+    .style("stroke-width", d => `${positiveNumber(d.connector_linewidth, options.connectorLinewidth || 1.3)}px`)
+    .attr("marker-end", () => connectorEndpoint() === "arrow" ? "url(#connector-arrow)" : null)
+    .attr("opacity", d => dualLabelsNow ? (labelVisibleInit(d) ? 1 : 0) : null)
+    .attr("d", connectorPath);
+
+  labelLayer = mapGroup.append("g");
+  const labelGroups = labelLayer.selectAll("g.label")
+    .data(mountedLabelRows())
+    .join("g")
+    .attr("class", d => `label ${labelType(d)}`)
+    .attr("transform", labelTransform)
+    .attr("opacity", d => dualLabelsNow ? (labelVisibleInit(d) ? 1 : 0) : null)
+    .attr("pointer-events", d => dualLabelsNow
+      ? (labelVisibleInit(d) ? "all" : "none")
+      : null);
+  labelGroups.each(function(d) {
+    const group = d3.select(this);
+    if (labelType(d) === "box") {
+      const width = positiveNumber(d.width_px, options.labelBoxWidth);
+      const height = positiveNumber(d.height_px, options.labelBoxHeight);
+      group.append("rect")
+        .attr("x", -width / 2)
+        .attr("y", -height / 2)
+        .attr("width", width)
+        .attr("height", height)
+        .attr("rx", 6);
+      group.append("text")
+        .attr("fill", labelColor(d))
+        .attr("x", -width / 2 + 10)
+        .attr("y", -height / 2 + 9)
+        .style("font-size", `${options.labelTextSize || 11}px`)
+        .call(wrapText, String(d.label), width - 20);
+    } else {
+      const width = positiveNumber(d.width_px, options.labelWidth || 64);
+      const height = positiveNumber(d.height_px, options.labelHeight || 30);
+      const shape = markerShape();
+      if (shape === "circle") {
+        group.append("circle")
+          .attr("r", positiveNumber(d.radius_px, options.labelRadius || 12));
+      } else if (shape === "rect") {
+        group.append("rect")
+          .attr("x", -width / 2)
+          .attr("y", -height / 2)
+          .attr("width", width)
+          .attr("height", height)
+          .attr("rx", Math.min(8, height / 2));
+      } else {
+        group.append("rect")
+          .attr("class", "drag-hit")
+          .attr("x", -width / 2)
+          .attr("y", -height / 2)
+          .attr("width", width)
+          .attr("height", height)
+          .attr("rx", Math.min(8, height / 2));
+      }
+      group.append("text")
+        .attr("fill", labelColor(d))
+        .attr("x", 0)
+        .attr("y", 0)
+        .style("font-size", `${options.labelTextSize || 11}px`)
+        .call(wrapText, String(d.label), Math.max(12, width - 10));
+    }
+  });
+  // SVG layer order (bottom -> top):
+  //   originLayer -> movementConnectorLayer -> trailLayer -> root/regions
+  //   -> connectorLayer (label connectors) -> labelLayer -> branchBoundaryLayer
+  branchBoundaryLayer = null;
+  if (branchTransition && bloomBoundaryOn) {
+    branchBoundaryData = buildBranchBoundaryData();
+    if (branchBoundaryData.length > 0) {
+      branchBoundaryLayer = mapGroup.append("g").attr("class", "branch-layer");
+      const returnGroups = branchBoundaryLayer.selectAll("g.branch-return")
+        .data(branchBoundaryData)
+        .join("g")
+        .attr("class", "branch-return")
+        .classed("is-draggable", g => branchFrameDraggable(g.id))
+        .classed("is-locked", g => branchFrameVisible(g.id) && !branchFrameDraggable(g.id))
+        .attr("opacity", g => branchFrameVisible(g.id) ? 1 : 0)
+        .attr("pointer-events", g => branchFrameDraggable(g.id) ? null : "none");
+      returnGroups.append("rect").attr("class", "frame").attr("rx", 14);
+      returnGroups.append("rect").attr("class", "frame-hit").attr("rx", 14);
+      const frameLabelPrefix = (branchTransition && branchTransition.boundaryLabel)
+        ? String(branchTransition.boundaryLabel)
+        : "Drag to";
+      returnGroups.append("text")
+        .text(g => frameLabelPrefix + " " + branchShortLabel(g.id));
+      // The dashed border is the group drag handle; the frame interior stays
+      // pass-through so individual children remain draggable.
+      // A plain click under the configured threshold compresses the branch
+      // back to its parent.
+      let activeBoundaryDrag = null;
+      returnGroups.call(d3.drag()
+        .on("start", function(event, g) {
+          activeBoundaryDrag = null;
+          dragMovedPx = 0;
+          if (!branchFrameDraggable(g.id)) {
+            return;
+          }
+          activeBoundaryDrag = String(g.id);
+          d3.select(this)
+            .interrupt()
+            .classed("is-dragging", true);
+          const members = new Set(g.regions);
+          root.selectAll("g.region")
+            .filter(d => members.has(String(d)))
+            .interrupt();
+          if (labelLayer && hasDualLabels()) {
+            labelLayer.selectAll("g.label")
+              .filter(d => d && labelParentOf(d) === String(g.id) && labelLevelOf(d) === "child")
+              .interrupt();
+          }
+        })
+        .on("drag", function(event, g) {
+          if (activeBoundaryDrag !== String(g.id) || !branchFrameDraggable(g.id)) {
+            return;
+          }
+          dragMovedPx += Math.hypot(event.dx, event.dy);
+          for (const r of g.regions) {
+            const o = regionOffsets.get(r);
+            if (!o) continue;
+            o.dx_m += event.dx / metricScale;
+            o.dy_m -= event.dy / metricScale;
+          }
+          scheduleLayoutUpdate();
+        })
+        .on("end", function(event, g) {
+          const wasActive = activeBoundaryDrag === String(g.id);
+          activeBoundaryDrag = null;
+          d3.select(this).classed("is-dragging", false);
+          if (!wasActive) {
+            syncBranchFrameInteractivity();
+            return;
+          }
+          if (dragMovedPx < clickThresholdPx()) {
+            collapseBranch(g.id);
+            return;
+          }
+          updateLayout();
+          syncBranchFrameInteractivity();
+          schedulePostState();
+          // Real group drag: report the moved offsets right away so the
+          // host never collapses or re-blooms from stale positions.
+          if (window.parent !== window) {
+            window.parent.postMessage(
+              {type: "dragmapr-boundary-drag", parent: String(g.id),
+               regionOffsets: regionOffsetRows()},
+              messageTargetOrigin()
+            );
+          }
+        }));
+      syncBranchBoundaries();
+    }
+  }
+  syncLegend();
+
+  const regionDrag = d3.drag()
+    .on("start", function(event, region) {
+      // Stop a running branch animation so the drag owns the transform.
+      d3.select(this).interrupt();
+      dragMovedPx = 0;
+      activeDragRegion = String(region);
+      setActiveRegion(region, "Dragging");
+      trailLastScreenX = event.sourceEvent ? event.sourceEvent.clientX : event.x;
+      trailLastScreenY = event.sourceEvent ? event.sourceEvent.clientY : event.y;
+      trailSnapshots = [];
+      updateTrail();
+    })
+    .on("drag", function(event, region) {
+      const o = regionOffsets.get(region);
+      dragMovedPx += Math.hypot(event.dx, event.dy);
+      o.dx_m += event.dx / metricScale;
+      o.dy_m -= event.dy / metricScale;
+      if (options.showDragTrail === true) {
+        const sx = event.sourceEvent ? event.sourceEvent.clientX : event.x;
+        const sy = event.sourceEvent ? event.sourceEvent.clientY : event.y;
+        if (Math.hypot(sx - trailLastScreenX, sy - trailLastScreenY) >= 12) {
+          trailLastScreenX = sx;
+          trailLastScreenY = sy;
+          trailSnapshots.push({region: String(region), dx_m: o.dx_m, dy_m: o.dy_m});
+          if (trailSnapshots.length > 5) trailSnapshots.shift();
+          updateTrail();
+        }
+      }
+      scheduleLayoutUpdate();
+    })
+    .on("end", function(event, region) {
+      trailSnapshots = [];
+      updateTrail();
+      updateLayout();
+      activeDragRegion = null;
+      if (dragMovedPx < clickThresholdPx()) {
+        // A click, not a drag. Snapshot the active rows first, start the
+        // bloom/unbloom optimistically (the engine has everything cached),
+        // then tell the host; its echo reconciles by direction.
+        const clickRows = regionOffsetRows();
+        if (dualDom) {
+          const k = String(region);
+          if (shellParents.has(k)) {
+            const st = branchState.get(k);
+            if (st === "collapsed" || st === "collapsing") {
+              optimisticInheritOffsets(k);
+              bloomBranch(k);
+            }
+          } else {
+            const parentKey = childParentIndex.get(k);
+            if (parentKey && branchExpandedLike(parentKey)) {
+              unbloomBranch(parentKey);
+            }
+          }
+        }
+        if (window.parent !== window) {
+          window.parent.postMessage(
+            {type: "dragmapr-region-click", region: String(region),
+             regionOffsets: clickRows},
+            messageTargetOrigin()
+          );
+        }
+        clearActiveRegion(400);
+        return;
+      }
+      setActiveRegion(region, "Moved");
+      clearActiveRegion(1200);
+    });
+  const labelDrag = d3.drag()
+    .on("start", function(event, label) {
+      d3.select(this).interrupt();
+      svg.selectAll("path.connector")
+        .filter(d => String(d.label_id) === String(label.label_id))
+        .interrupt();
+    })
+    .on("drag", function(event, label) {
+      const o = labelOffsets.get(String(label.label_id));
+      o.dx_m += event.dx / metricScale;
+      o.dy_m -= event.dy / metricScale;
+      d3.select(this).attr("transform", labelTransform(label));
+      svg.selectAll("path.connector")
+        .filter(d => String(d.label_id) === String(label.label_id))
+        .attr("d", connectorPath);
+    })
+    .on("end", updateLayout);
+  groups
+    .on("pointerenter", function(event, region) {
+      if (activeDragRegion === null) setActiveRegion(region, "Region");
+    })
+    .on("pointerleave", function() {
+      if (activeDragRegion === null) clearActiveRegion(250);
+    })
+    .call(regionDrag);
+  if (options.draggableLabels) {
+    labelGroups.call(labelDrag);
+  }
+  updateCsv();
+}
+
+function scheduleLayoutUpdate() {
+  if (layoutFrame) return;
+  layoutFrame = window.requestAnimationFrame(() => {
+    layoutFrame = null;
+    updateLayout();
+  });
+}
+
+function updateLayout() {
+  // Never stomp a transform mid-animation: branch transitions own their
+  // nodes until they finish or are interrupted by a newer claim.
+  svg.selectAll("g.region").each(function(d) {
+    if (!nodeLayoutLocked(this)) {
+      d3.select(this).attr("transform", offsetTransform(String(d)));
+    }
+  });
+  syncOriginOutlines();
+  syncMovementConnectors();
+  syncMovementBand();
+  syncBranchBoundaries();
+  svg.selectAll("path.connector").each(function(d) {
+    if (!nodeLayoutLocked(this)) {
+      d3.select(this).attr("d", connectorPath);
+    }
+  });
+  svg.selectAll("g.label").each(function(d) {
+    if (!nodeLayoutLocked(this)) {
+      d3.select(this).attr("transform", labelTransform);
+    }
+  });
+  updateCsv();
+}
+
+function downloadCsv(text, filename) {
+  const blob = new Blob([text], {type: "text/csv"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function labelPosition(label) {
+  const p = projection([label.x, label.y]);
+  const regionOffset = regionOffsets.get(String(label.region)) || {dx_m: 0, dy_m: 0};
+  const labelOffset = labelOffsets.get(String(label.label_id)) || {dx_m: 0, dy_m: 0};
+  return [
+    p[0] + (regionOffset.dx_m + labelOffset.dx_m) * metricScale,
+    p[1] - (regionOffset.dy_m + labelOffset.dy_m) * metricScale
+  ];
+}
+
+function labelTransform(label) {
+  const p = labelPosition(label);
+  return `translate(${p[0]},${p[1]})`;
+}
+
+function anchorPosition(label) {
+  const startX = label.connector_start_x != null ? Number(label.connector_start_x) : NaN;
+  const startY = label.connector_start_y != null ? Number(label.connector_start_y) : NaN;
+  const p = Number.isFinite(startX) && Number.isFinite(startY) ?
+    projection([startX, startY]) :
+    projection([label.x, label.y]);
+  const regionOffset = regionOffsets.get(String(label.region)) || {dx_m: 0, dy_m: 0};
+  return [
+    p[0] + regionOffset.dx_m * metricScale,
+    p[1] - regionOffset.dy_m * metricScale
+  ];
+}
+
+function midpointPosition(label, start, end) {
+  if (label.connector_mid_x != null && label.connector_mid_y != null &&
+      Number.isFinite(Number(label.connector_mid_x)) && Number.isFinite(Number(label.connector_mid_y))) {
+    const p = projection([Number(label.connector_mid_x), Number(label.connector_mid_y)]);
+    const regionOffset = regionOffsets.get(String(label.region)) || {dx_m: 0, dy_m: 0};
+    return [
+      p[0] + regionOffset.dx_m * metricScale,
+      p[1] - regionOffset.dy_m * metricScale
+    ];
+  }
+  return [end[0], start[1]];
+}
+
+function connectorPath(label) {
+  const start = anchorPosition(label);
+  const end = connectorEndPosition(label, start);
+  if (connectorType(label) === "elbow") {
+    const mid = midpointPosition(label, start, end);
+    return `M${start[0]},${start[1]} L${mid[0]},${mid[1]} L${end[0]},${end[1]}`;
+  }
+  if (connectorType(label) === "curve") {
+    const mid = midpointPosition(label, start, end);
+    return `M${start[0]},${start[1]} Q${mid[0]},${mid[1]} ${end[0]},${end[1]}`;
+  }
+  if (connectorType(label) === "squiggle") {
+    return squigglePath(start, end, positiveNumber(label.connector_amplitude_px, 7), positiveNumber(label.connector_waves, 4));
+  }
+  return `M${start[0]},${start[1]} L${end[0]},${end[1]}`;
+}
+
+function squigglePath(start, end, amplitude, waves) {
+  const dx = end[0] - start[0];
+  const dy = end[1] - start[1];
+  const length = Math.hypot(dx, dy);
+  if (length <= 0.001) return "";
+  const nx = -dy / length;
+  const ny = dx / length;
+  const points = [];
+  const n = 72;
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    const wiggle = Math.sin(t * waves * 2 * Math.PI) * amplitude * Math.sin(t * Math.PI);
+    points.push([
+      start[0] + dx * t + nx * wiggle,
+      start[1] + dy * t + ny * wiggle
+    ]);
+  }
+  return points.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]},${p[1]}`).join(" ");
+}
+
+function connectorEndPosition(label, start) {
+  const center = labelPosition(label);
+  const dx = start[0] - center[0];
+  const dy = start[1] - center[1];
+  const distance = Math.hypot(dx, dy);
+  if (distance <= 0.001) return center;
+  if (labelType(label) === "box") {
+    const halfWidth = positiveNumber(label.width_px, options.labelBoxWidth) / 2 + 3;
+    const halfHeight = positiveNumber(label.height_px, options.labelBoxHeight) / 2 + 3;
+    if (Math.abs(dx) <= halfWidth && Math.abs(dy) <= halfHeight) {
+      return center;
+    }
+    const tx = Math.abs(dx) > 0.001 ? halfWidth / Math.abs(dx) : Infinity;
+    const ty = Math.abs(dy) > 0.001 ? halfHeight / Math.abs(dy) : Infinity;
+    const t = Math.min(tx, ty);
+    return [center[0] + dx * t, center[1] + dy * t];
+  }
+  if (markerShape() === "circle") {
+    const radius = positiveNumber(label.radius_px, options.labelRadius || 12) + 3;
+    const t = radius / distance;
+    return [center[0] + dx * t, center[1] + dy * t];
+  }
+  const halfWidth = positiveNumber(label.width_px, options.labelWidth || 64) / 2 + 3;
+  const halfHeight = positiveNumber(label.height_px, options.labelHeight || 30) / 2 + 3;
+  if (Math.abs(dx) <= halfWidth && Math.abs(dy) <= halfHeight) {
+    return center;
+  }
+  const tx = Math.abs(dx) > 0.001 ? halfWidth / Math.abs(dx) : Infinity;
+  const ty = Math.abs(dy) > 0.001 ? halfHeight / Math.abs(dy) : Infinity;
+  const t = Math.min(tx, ty);
+  return [center[0] + dx * t, center[1] + dy * t];
+}
+
+function labelType(label) {
+  return String(label.label_type || "label").toLowerCase() === "box" ? "box" : "label";
+}
+
+function connectorType(label) {
+  if (options.connectorSmart === true) {
+    return smartConnectorType(label);
+  }
+  const type = String(label.connector_type || "straight").toLowerCase();
+  return ["straight", "elbow", "curve", "squiggle"].includes(type) ? type : "straight";
+}
+
+function smartConnectorType(label) {
+  const offset = labelOffsets.get(String(label.label_id)) || {dx_m: 0, dy_m: 0};
+  const dx = Math.abs(Number(offset.dx_m) || 0);
+  const dy = Math.abs(Number(offset.dy_m) || 0);
+  const distance = Math.hypot(dx, dy);
+  if (distance < 20000) return "straight";
+  if (dx > dy * 1.6 || dy > dx * 1.6) return "elbow";
+  return "curve";
+}
+
+function connectorLineType() {
+  const type = String(options.connectorLinetype || "solid").toLowerCase();
+  return ["solid", "dashed", "dotted"].includes(type) ? type : "solid";
+}
+
+function connectorEndpoint() {
+  const type = String(options.connectorEndpoint || "none").toLowerCase();
+  return type === "arrow" ? "arrow" : "none";
+}
+
+function movementConnectorLineType() {
+  const type = String(options.movementConnectorLinetype || "solid").toLowerCase();
+  return ["solid", "dashed", "dotted"].includes(type) ? type : "solid";
+}
+
+function movementConnectorEndpoint() {
+  const type = String(options.movementConnectorEndpoint || "closed").toLowerCase();
+  return ["none", "open", "closed"].includes(type) ? type : "closed";
+}
+
+function labelColor(label) {
+  const color = String(label.label_color || "#111827");
+  return /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(color) ? color : "#111827";
+}
+
+function truthy(value) {
+  if (typeof value === "boolean") return value;
+  return ["true", "t", "1", "yes", "y"].includes(String(value).toLowerCase());
+}
+
+function positiveNumber(value, fallback) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : fallback;
+}
+
+function boundedNumber(value, fallback, min, max) {
+  const number = Number(value);
+  return Number.isFinite(number) && number >= min && number <= max ? number : fallback;
+}
+
+function wrapText(selection, text, width) {
+  const words = text.split(/\s+/).filter(Boolean);
+  const fontSize = Number.parseFloat(selection.style("font-size")) || 11;
+  const maxChars = Math.max(8, Math.floor(width / (fontSize * 0.58)));
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (next.length > maxChars && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  for (const [i, lineText] of lines.entries()) {
+    selection.append("tspan")
+      .attr("x", selection.attr("x"))
+      .attr("dy", i === 0 ? 0 : "1.18em")
+      .text(lineText);
+  }
+}
+
+// ---- Button listeners -------------------------------------------------------
+document.querySelector("#copy-regions").addEventListener("click", () => navigator.clipboard.writeText(regionCsv()));
+document.querySelector("#download-regions").addEventListener("click", () => downloadCsv(regionCsv(), "drag_region_offsets.csv"));
+document.querySelector("#copy-labels").addEventListener("click", () => navigator.clipboard.writeText(labelCsv()));
+document.querySelector("#download-labels").addEventListener("click", () => downloadCsv(labelCsv(), "drag_label_offsets.csv"));
+document.querySelector("#reset").addEventListener("click", () => {
+  for (const r of regions) regionOffsets.set(r, {dx_m: 0, dy_m: 0});
+  for (const label of labelRows) labelOffsets.set(String(label.label_id), {dx_m: 0, dy_m: 0});
+  trailSnapshots = [];
+  render();
+});
+window.addEventListener("resize", render);
+
+// ---- postMessage handlers (Shiny studio ↔ iframe) --------------------------
+window.addEventListener("message", function(event) {
+  if (!validMessageOrigin(event)) return;
+  if (event.data && event.data.type === "dragmapr-request-state") {
+    schedulePostState();
+  }
+  if (event.data && event.data.type === "dragmapr-set-labels") {
+    options.labels = !!event.data.labels;
+    syncLabelControls();
+    syncLegend();
+    render();
+  }
+  if (event.data && event.data.type === "dragmapr-set-legend-values") {
+    options.legendValues = event.data.values == null ? null : event.data.values;
+    syncLegend();
+  }
+  if (event.data && event.data.type === "dragmapr-set-label-values") {
+    options.labelValues = event.data.values == null ? null : event.data.values;
+    if (hasDualLabels()) {
+      // No re-render: visibility is an output of state + selection.
+      syncLabelVisibility();
+    } else {
+      render();
+    }
+  }
+  if (event.data && event.data.type === "dragmapr-set-side-panel") {
+    options.sidePanel = !!event.data.sidePanel;
+    document.documentElement.classList.toggle("no-side-panel", options.sidePanel === false);
+    render();
+  }
+  if (event.data && event.data.type === "dragmapr-set-label-data") {
+    if (hasDualLabels()) {
+      // The host's table covers the ACTIVE level only. Merge text and
+      // color edits by id; never drop the inactive level's cached rows.
+      const incoming = new Map(
+        (event.data.labels || []).map(l => [String(l.label_id), l])
+      );
+      labelRows.forEach(function(row) {
+        const upd = incoming.get(String(row.label_id));
+        if (!upd) return;
+        if (upd.label != null) row.label = upd.label;
+        if (upd.label_color != null) row.label_color = upd.label_color;
+      });
+      renderSoon();
+    } else {
+      const previous = labelOffsets;
+      labelRows = event.data.labels || [];
+      labelOffsets = new Map(labelRows.map(d => [
+        String(d.label_id),
+        previous.get(String(d.label_id)) || {dx_m: 0, dy_m: 0}
+      ]));
+      renderSoon();
+    }
+  }
+  if (event.data && event.data.type === "dragmapr-set-label-options") {
+    Object.assign(options, event.data.options || {});
+    syncBackground();
+    render();
+  }
+  if (event.data && event.data.type === "dragmapr-set-region-palette") {
+    options.regionPalette = event.data.palette || {};
+    syncRegionColors();
+  }
+  if (event.data && event.data.type === "dragmapr-set-label-colors") {
+    const colors = event.data.colors || {};
+    for (const label of labelRows) {
+      const id = String(label.label_id);
+      if (Object.prototype.hasOwnProperty.call(colors, id)) {
+        label.label_color = colors[id];
+      }
+    }
+    syncLabelColors();
+  }
+  if (event.data && event.data.type === "dragmapr-set-state") {
+    const regionRows = event.data.regionOffsets || [];
+    const labelRowsState = event.data.labelOffsets || [];
+    for (const r of regions) regionOffsets.set(r, {dx_m: 0, dy_m: 0});
+    for (const row of regionRows) {
+      const region = String(row.region);
+      if (regionOffsets.has(region)) {
+        regionOffsets.set(region, cleanOffset(row));
+      }
+    }
+    for (const label of labelRows) labelOffsets.set(String(label.label_id), {dx_m: 0, dy_m: 0});
+    for (const row of labelRowsState) {
+      const labelId = String(row.label_id);
+      if (labelOffsets.has(labelId)) {
+        labelOffsets.set(labelId, cleanOffset(row));
+      }
+    }
+    trailSnapshots = [];
+    render();
+  }
+  if (event.data && event.data.type === "dragmapr-set-bloom") {
+    applyBloom(event.data);
+  }
+  if (event.data && event.data.type === "dragmapr-reset-view") {
+    resetPan();
+    fit();
+  }
+  if (event.data && event.data.type === "dragmapr-reset-state") {
+    for (const r of regions) regionOffsets.set(r, {dx_m: 0, dy_m: 0});
+    for (const label of labelRows) labelOffsets.set(String(label.label_id), {dx_m: 0, dy_m: 0});
+    trailSnapshots = [];
+    render();
+  }
+});
+syncLabelControls();
+syncLegend();
+render();
+// Tell the parent page that this helper generation finished its first render.
+if (window.parent !== window) {
+  const generation = new URLSearchParams(window.location.search).get("v");
+  window.parent.postMessage(
+    { type: "dragmapr-ready", generation },
+    messageTargetOrigin()
+  );
+}
+</script>
+</body>
+</html>
